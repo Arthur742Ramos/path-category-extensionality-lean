@@ -303,8 +303,8 @@ end TorsionGroupoid
 /-- The set of natural numbers, as a groupoid with only trivial arrows. -/
 def numbers : TorsionGroupoid where
   of := Discrete ℕ
-  torsion _ _ := isOfFinOrder_iff_pow_eq_one.2 ⟨1, one_pos, Subsingleton.elim (α := _ ⟶ _) _ _⟩
-  comm _ _ _ := Subsingleton.elim (α := _ ⟶ _) _ _
+  torsion _ _ := isOfFinOrder_iff_pow_eq_one.2 ⟨1, one_pos, End.ext (Subsingleton.elim _ _)⟩
+  comm _ _ _ := End.ext (Subsingleton.elim _ _)
 
 /-- The group of the complex roots of unity: the units of `ℂ` of finite order. -/
 abbrev Roots : Type := CommGroup.torsion ℂˣ
@@ -312,8 +312,9 @@ abbrev Roots : Type := CommGroup.torsion ℂˣ
 /-- The groupoid with one object whose loops are the roots of unity. -/
 def loops : TorsionGroupoid where
   of := SingleObj Roots
-  torsion _ k := Submonoid.isOfFinOrder_coe.1 k.2
-  comm _ f g := mul_comm (G := Roots) f g
+  torsion _ k := (SingleObj.toEnd Roots).toMonoidHom.isOfFinOrder
+    (Submonoid.isOfFinOrder_coe.1 k.asHom.2)
+  comm _ f g := End.ext (mul_comm (G := Roots) f.asHom g.asHom)
 
 /-! ## The theorems -/
 

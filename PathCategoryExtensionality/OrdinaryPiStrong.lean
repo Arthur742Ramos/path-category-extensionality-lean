@@ -24,8 +24,9 @@ enough (`WeakExponential.lean`), and neither are the function spaces between all
 
 Van den Berg and Moerdijk (arXiv:1603.02456, Propositions 5.5 and 5.7) and den Besten (Proposition
 5.4) give related statements.  When Pi-types compute strictly, this is a theorem of Voevodsky,
-written up by Lumsdaine.  The proof is that of `DependentPath/ValueRuleEnough.lean`, for a path
-category.
+written up by Lumsdaine.  The proof follows that of
+`DependentPath/ValueRuleEnough.lean` in ComputationalPathsLean, which is about a calculus of typed
+paths.
 
 It is enough to find a loop of a section `a` with a given value `h` (`PiOver.exists_loop`).
 

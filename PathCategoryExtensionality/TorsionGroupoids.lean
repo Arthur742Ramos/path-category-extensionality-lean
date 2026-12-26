@@ -47,45 +47,53 @@ theorem Torsion.of_faithful (hT : Torsion T') (F : T ⥤ T') [F.Faithful] : Tors
   intro x f
   have h := hT _ (F.mapEnd x f)
   exact (Function.Injective.isOfFinOrder_iff (f := F.mapEnd x) fun _ _ e =>
-    F.map_injective e).1 h
+    End.ext (F.map_injective (congrArg End.asHom e))).1 h
 
 /-- The product of two torsion groupoids is torsion. -/
 theorem Torsion.prod (hT : Torsion T) (hT' : Torsion T') : Torsion (T × T') := by
   rintro ⟨x, y⟩ f
-  obtain ⟨m, hm, e⟩ := isOfFinOrder_iff_pow_eq_one.1 (hT x f.1)
-  obtain ⟨n, hn, e'⟩ := isOfFinOrder_iff_pow_eq_one.1 (hT' y f.2)
+  obtain ⟨m, hm, e⟩ := isOfFinOrder_iff_pow_eq_one.1 (hT x (.of f.asHom.1))
+  obtain ⟨n, hn, e'⟩ := isOfFinOrder_iff_pow_eq_one.1 (hT' y (.of f.asHom.2))
   have h₁ (k : ℕ) := map_pow ((CategoryTheory.Prod.fst T T').mapEnd (x, y)) f k
   have h₂ (k : ℕ) := map_pow ((CategoryTheory.Prod.snd T T').mapEnd (x, y)) f k
-  refine isOfFinOrder_iff_pow_eq_one.2 ⟨m * n, Nat.mul_pos hm hn, Prod.ext ?_ ?_⟩
-  · exact (h₁ _).trans ((pow_mul _ m n).trans ((congrArg (· ^ n) e).trans (one_pow n)))
-  · exact (h₂ _).trans ((pow_mul' _ m n).trans ((congrArg (· ^ m) e').trans (one_pow m)))
+  refine isOfFinOrder_iff_pow_eq_one.2 ⟨m * n, Nat.mul_pos hm hn, End.ext (Prod.ext ?_ ?_)⟩
+  · exact congrArg End.asHom
+      ((h₁ _).trans ((pow_mul _ m n).trans ((congrArg (· ^ n) e).trans (one_pow n))))
+  · exact congrArg End.asHom
+      ((h₂ _).trans ((pow_mul' _ m n).trans ((congrArg (· ^ m) e').trans (one_pow m))))
 
 /-- The groupoid with one object and the loops `K` is torsion if all elements of `K` have finite
 order. -/
 theorem Torsion.singleObj {K : Type*} [Group K] (h : ∀ k : K, IsOfFinOrder k) :
-    Torsion (SingleObj K) := fun _ k => h k
+    Torsion (SingleObj K) := fun _ k =>
+  (SingleObj.toEnd K).toMonoidHom.isOfFinOrder (h k.asHom)
 
 /-- A set, as a groupoid, is torsion. -/
 theorem Torsion.discrete (X : Type*) : Torsion (Discrete X) := fun _ _ =>
-  isOfFinOrder_iff_pow_eq_one.2 ⟨1, one_pos, Subsingleton.elim (α := _ ⟶ _) _ _⟩
+  isOfFinOrder_iff_pow_eq_one.2 ⟨1, one_pos, End.ext (Subsingleton.elim _ _)⟩
+
+/-- In an abelian groupoid two loops at the same object commute, in terms of composition. -/
+theorem Abelian.comp_comm (hT : Abelian T) {x : T} (f g : x ⟶ x) : f ≫ g = g ≫ f :=
+  congrArg End.asHom (hT x (.of g) (.of f))
 
 /-- A groupoid with a faithful functor to an abelian groupoid is abelian. -/
 theorem Abelian.of_faithful (hT : Abelian T') (F : T ⥤ T') [F.Faithful] : Abelian T :=
-  fun x f g => F.map_injective
-    ((map_mul (F.mapEnd x) f g).trans ((hT _ _ _).trans (map_mul (F.mapEnd x) g f).symm))
+  fun x f g => End.ext (F.map_injective (congrArg End.asHom
+    ((map_mul (F.mapEnd x) f g).trans ((hT _ _ _).trans (map_mul (F.mapEnd x) g f).symm))))
 
 /-- The product of two abelian groupoids is abelian. -/
 theorem Abelian.prod (hT : Abelian T) (hT' : Abelian T') : Abelian (T × T') := by
   rintro ⟨x, y⟩ f g
-  exact Prod.ext (hT x f.1 g.1) (hT' y f.2 g.2)
+  exact End.ext (Prod.ext (congrArg End.asHom (hT x (.of f.asHom.1) (.of g.asHom.1)))
+    (congrArg End.asHom (hT' y (.of f.asHom.2) (.of g.asHom.2))))
 
 /-- The groupoid with one object and the loops `K` is abelian if `K` is. -/
 theorem Abelian.singleObj (K : Type*) [CommGroup K] : Abelian (SingleObj K) :=
-  fun _ (f g : K) => mul_comm f g
+  fun _ f g => End.ext (mul_comm (G := K) f.asHom g.asHom)
 
 /-- A set, as a groupoid, is abelian. -/
 theorem Abelian.discrete (X : Type*) : Abelian (Discrete X) := fun _ _ _ =>
-  Subsingleton.elim (α := _ ⟶ _) _ _
+  End.ext (Subsingleton.elim _ _)
 
 end Closure
 
