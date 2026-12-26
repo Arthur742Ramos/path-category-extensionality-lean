@@ -16,7 +16,10 @@ project:
     dependent functions: if every two composable fibrations have an ordinary homotopy Pi-type, then
     every ordinary homotopy Pi-type is strong. It follows that the category of groupoids above lacks
     an ordinary homotopy exponential in some slice, and an ordinary homotopy Pi-type. The path category
-    of all small groupoids has all ordinary homotopy Pi-types.
+    of all small groupoids has all ordinary homotopy Pi-types. If a path category has all of them, two
+    more results hold. Evaluation is an equivalence between groupoids of maps, for every ordinary
+    homotopy exponential. And van den Berg and Moerdijk's construction of an exponential from a
+    fibration and an exponential gives a strong homotopy exponential.
   authors:
     - "Arthur Freitas Ramos"
     - "Ruy J. G. B. de Queiroz"
@@ -37,14 +40,18 @@ sources:
         role: "suggested the definition of strong homotopy exponentials"
     type: "paper"
     id: "arXiv:2010.14313"
-    location: "https://arxiv.org/abs/2010.14313; Definitions 2.1, 2.6, 2.10, 4.4 and 4.5, and the remark after Example 4.9"
+    location: "https://arxiv.org/abs/2010.14313; Definitions 2.1, 2.6, 2.10, 4.4 and 4.5, the remark after Example 4.9, Proposition 5.1 and Corollary 5.5"
     relationship: "adapts"
     note: >-
       The definitions are formalized from this paper. The remark after Example 4.9 says that no example
       of an ordinary homotopy exponential that is not strong was available, and suspects that the two
       notions are distinct. The example here is of that kind. It is not taken from the paper. No
       priority is claimed. Kerodon, Remark 7.7.3.8, notes without an example that an exponential in the
-      homotopy category of an ∞-category need not be one in the ∞-category. The theorems on strong function spaces are not in the paper either.
+      homotopy category of an ∞-category need not be one in the ∞-category. The
+      theorems on strong function spaces are not in the paper either. Its Proposition 5.1 verifies the
+      construction of exponentials from fibrations for weak and strong ones, and its Corollary 5.5 gives
+      the equivalence of groupoids for strong ones. Here both are proved for ordinary ones, if all
+      ordinary homotopy Pi-types exist.
   - title: "Strong functional extensionality from weak"
     authors: ["Peter LeFanu Lumsdaine"]
     contributors:
@@ -66,8 +73,10 @@ sources:
     type: "paper"
     id: "arXiv:1603.02456"
     location: "Journal of Pure and Applied Algebra 222 (2018), 3137-3181; section 5"
-    relationship: "background"
-    note: "Path categories, and weak and ordinary homotopy exponentials."
+    relationship: "adapts"
+    note: >-
+      Path categories, and weak and ordinary homotopy exponentials. Proposition 5.5 gives the
+      construction of an exponential from a fibration, and leaves the verification to the reader.
   - title: "On the strength of dependent products in the type theory of Martin-Löf"
     authors: ["Richard Garner"]
     type: "paper"
@@ -88,8 +97,8 @@ related_formalizations:
   - id: "https://github.com/Arthur742Ramos/ComputationalPathsLean"
     relationship: "builds-on"
     note: >-
-      The library files are copied from there (pull requests 315, 317, 319, 322 and 323), under its MIT
-      licence. That repository has its own list of authors.
+      The library files are copied from there (pull requests 315, 317, 319, 322, 323 and 324),
+      under its MIT licence. That repository has its own list of authors.
       This repository adds the statements for arbitrary pullbacks and path objects, the proof that they
       agree with the forms used in the proofs, and the port to Lean's module system.
   - id: "https://github.com/leanprover-community/mathlib4"
@@ -98,12 +107,14 @@ related_formalizations:
 
 status:
   scope: >-
-    comparator.json selects the five theorems of Challenge.lean. All are proved in Solution.lean. The
+    comparator.json selects the seven theorems of Challenge.lean. All are proved in Solution.lean. The
     theorems on strong function spaces assume all ordinary homotopy exponentials in all slices, or all
     ordinary homotopy Pi-types; nothing is claimed for a path category that has only some of them.
     Whether the first assumption implies the second is not settled here, nor whether the first one
-    makes a homotopy between functions unique for its values. The consequences of the theorem together
-    with den Besten's Propositions 5.1 and 5.4 and Corollary 5.5 are not formalized.
+    makes a homotopy between functions unique for its values. The two corollaries
+    on exponentials assume all ordinary homotopy Pi-types. The groupoids of maps are not defined as
+    groupoids: the equivalence is stated as essentially surjective, full and faithful, for maps and
+    homotopies, without the composition of homotopies.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -124,6 +135,16 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "PathCategories.isStrong_of_hasOrdinaryPi"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "PathCategories.isStrongExponential_of_fibration"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "PathCategories.evaluation_isEquivalence"
       file: "Solution.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -152,7 +173,7 @@ automation:
     The proofs were first written on paper, checked by a separate Claude session, and then formalized.
     The theorem on slices was proposed, with a proof on paper, by a separate Claude session that
     reviewed the other results.
-    Challenge.lean has five deliberate holes, one for each theorem.
+    Challenge.lean has seven deliberate holes, one for each theorem.
 
 fidelity:
   divergences: >-
@@ -174,8 +195,8 @@ review:
     The separate sessions compared the definitions of the original files with den Besten's paper, and
     followed the proofs by hand. The restatement for arbitrary pullbacks and path objects in this
     repository is checked by Lean against those files (PiCandidates.lean). It has had no separate
-    review, nor have SmallGroupoids.lean, MissingPi.lean, StrongChoices.lean and the Lean proof of the
-    theorem on slices. No independent human expert has reviewed the mathematics.
+    review, nor have SmallGroupoids.lean, MissingPi.lean, StrongChoices.lean and the Lean proofs of the
+    theorem on slices and of the two corollaries on exponentials. No independent human expert has reviewed the mathematics.
 
 alignment:
   namespace: "PathCategories"
@@ -200,6 +221,16 @@ alignment:
       module: "Challenge.lean"
       status: "proved"
       note: "If all ordinary homotopy Pi-types exist, they are all strong."
+    - source: "Van den Berg and Moerdijk, Proposition 5.5, for ordinary homotopy exponentials; den Besten, Proposition 5.1"
+      lean: "PathCategories.isStrongExponential_of_fibration"
+      module: "Challenge.lean"
+      status: "proved"
+      note: "If all ordinary homotopy Pi-types exist, the construction gives a strong homotopy exponential. The bijection on homotopy classes in Proposition 5.5 is not stated."
+    - source: "Definition 4.4 and Corollary 5.5 of den Besten"
+      lean: "PathCategories.evaluation_isEquivalence"
+      module: "Challenge.lean"
+      status: "proved"
+      note: "If all ordinary homotopy Pi-types exist, evaluation of an ordinary homotopy exponential is essentially surjective, full and faithful, written out for maps and homotopies."
     - source: "Hofmann and Streicher, the groupoid model of type theory"
       lean: "PathCategories.smallGroupoids_hasOrdinaryPi"
       module: "Challenge.lean"

@@ -6,6 +6,8 @@
     "PathCategories.isStrong_of_sliceExponentials",
     "PathCategories.isStrongExponential_of_sliceExponentials",
     "PathCategories.isStrong_of_hasOrdinaryPi",
+    "PathCategories.isStrongExponential_of_fibration",
+    "PathCategories.evaluation_isEquivalence",
     "PathCategories.smallGroupoids_hasOrdinaryPi"
   ],
   "definition_names": [],

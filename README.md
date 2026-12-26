@@ -12,7 +12,9 @@ on where the function spaces are given.
 | An ordinary function space for any two objects of each slice of C | Always | B, part 1 |
 
 So the function spaces of C are not enough, and those of all its slices are. The second result has a
-version for dependent functions (Theorem B, part 2).
+version for dependent functions (Theorem B, part 2). If all dependent function spaces are given, two
+more things follow: evaluation is an equivalence of groupoids (Corollary E), and a construction of
+function spaces by van den Berg and Moerdijk works (Corollary D).
 
 ## The setting
 
@@ -31,7 +33,7 @@ category (Definition 4.4), and in the same way three kinds of Pi-type (Definitio
 
 ## The results
 
-[`Challenge.lean`](Challenge.lean) states five theorems with all their definitions, and imports
+[`Challenge.lean`](Challenge.lean) states seven theorems with all their definitions, and imports
 nothing but Mathlib. [`Solution.lean`](Solution.lean) proves them from the library.
 
 **Theorem A and Corollary C** (`PathCategories.ordinary_exponentials_not_strong`). Take the small
@@ -60,6 +62,19 @@ Pi-type in C is strong. The hypothesis of part 2 implies that of part 1
 (`PathCategories.HasOrdinaryPi.hasOrdinarySliceExponentials`). Whether the converse holds is open
 here.
 
+**Corollary D** (`PathCategories.isStrongExponential_of_fibration`). Let C be as in Theorem B, part 2.
+Let Y^X be an ordinary homotopy exponential and p: Z → Y a fibration. Pull p back along the
+evaluation Y^X × X → Y. Then every ordinary homotopy Pi-type of this pullback along the projection
+Y^X × X → Y^X is a strong homotopy exponential of X and Z. This is the construction in van den Berg
+and Moerdijk, Proposition 5.5, who leave the verification to the reader. Den Besten verifies it for
+weak and for strong exponentials (Proposition 5.1).
+
+**Corollary E** (`PathCategories.evaluation_isEquivalence`). Let C be as in Theorem B, part 2, and let
+Y^X be an ordinary homotopy exponential. Then evaluation is an equivalence from the groupoid of maps
+T → Y^X to that of maps T × X → Y, for every object T. The Lean statement writes this out: evaluation
+is essentially surjective, full and faithful, for any choice of path objects. Den Besten proves this
+for strong exponentials when all strong homotopy Pi-types exist (Corollary 5.5).
+
 **An example for Theorem B** (`PathCategories.smallGroupoids_hasOrdinaryPi`). The path category of all
 small groupoids, which is the groupoid model of Hofmann and Streicher, has an ordinary homotopy
 Pi-type for every two composable fibrations.
@@ -69,6 +84,8 @@ Pi-type for every two composable fibrations.
 * Theorem B assumes *all* function spaces over all objects, or *all* Pi-types. It says nothing about a
   path category that has only some of them. Theorem A shows that the function spaces over the terminal
   object are not enough.
+* Corollaries D and E assume all ordinary homotopy Pi-types, not only the function spaces of the
+  slices.
 * Part 1 of Theorem B does not give dependent function types. It says that every homotopy between the
   values comes from a homotopy between the functions. Whether that homotopy is determined by its
   values, up to homotopy, is not settled here.
@@ -101,6 +118,8 @@ Pi-type for every two composable fibrations.
   constant family X ×_I Y → X (`HasOrdinarySliceExponentials`). The library also has the direct form,
   with the maps and homotopies over I written out and tested on fibrations into I only, and proves
   that the two hypotheses are equivalent (`PathCategories.hasOrdinarySliceExponentials_iff`).
+* The groupoids of maps in Corollary E are not defined. The statement is about maps, homotopies, and
+  homotopies over the end points. It does not mention the composition of homotopies.
 
 ## How the proofs go
 
@@ -123,7 +142,17 @@ loop h(z).
 3. Apply the function to z twice. The loop of step 2 becomes one loop of f, and its value at z is
    h(z), because homotopies are natural.
 
-**Corollary C** follows from the two. The direct proof takes two sections of the supposed Pi-type
+**Corollary D.** A function into Z is a function into Y with a section of Z over its values. A homotopy
+between functions into Z has an image in Y. The function space Y^X is strong, so this image comes from
+a homotopy in Y^X. After moving along it, what is left is a homotopy over Y, and the Pi-type handles
+that.
+
+**Corollary E.** Take the Pi-type H of the homotopies between the values of two functions. A path in Y^X
+gives a point of H. Two functions with a point of H between them have homotopic values, so there is
+also a map from H back to the paths. Going there and back changes a path only by a loop that depends on
+its start. So paths with equal values are equal.
+
+**Corollary C** follows from the two parts of the answer. The direct proof takes two sections of the supposed Pi-type
 whose values are isomorphic. The isomorphism between them gives a loop of finite order m, and then
 every root of unity has an order that divides m.
 
@@ -137,6 +166,9 @@ every root of unity has an order that divides m.
 | `PiLoopAt.lean`, `PiLoops.lean`, `PiConstantLoop.lean`, `OrdinaryPiStrong.lean` | the steps of Theorem B, part 2 |
 | `SliceExponentials.lean` | function spaces in the slices; fibrations are enough to test a Pi-type |
 | `ExponentialLoopAt.lean`, `SliceExponentialsStrong.lean` | step 1 for the slices, and Theorem B, part 1 |
+| `PiComposites.lean` | Pi-types of composite families, and Corollary D |
+| `PiFaithful.lean` | homotopies with equal values are equal, and Corollary E |
+| `ExponentialCorollaries.lean` | Corollaries D and E for any pullbacks and path objects |
 | `PiCandidates.lean` | the definitions without choices agree with those of `HomotopyPi.lean` |
 | `PiExponentials.lean` | exponentials as Pi-types, and Corollary C |
 | `StrongChoices.lean` | being strong does not depend on the path objects |
@@ -155,7 +187,7 @@ python3 scripts/check_submission.py     # statements, definitions and metadata a
 scripts/verify-comparator.sh    # Solution proves Challenge; needs Linux and bubblewrap
 ```
 
-Lean and Mathlib are pinned to v4.37.1. The five `sorry`s in `Challenge.lean` stand for the proofs
+Lean and Mathlib are pinned to v4.37.1. The seven `sorry`s in `Challenge.lean` stand for the proofs
 in `Solution.lean`. There are no others.
 
 ## Sources and credit
@@ -167,6 +199,7 @@ in `Solution.lean`. There are no others.
   Berg.
 * B. van den Berg and I. Moerdijk, *Exact completion of path categories and algebraic set theory,
   Part I*, arXiv:1603.02456 (2018). Path categories and their function spaces.
+  Corollary D is about the construction in Proposition 5.5.
 * V. Voevodsky's theorem that extensionality implies its strong form in type theory, with a proof
   cleaned up by M. Shulman and written up by P. LeFanu Lumsdaine in
   [*Strong functional extensionality from weak*](https://homotopytypetheory.org/2011/12/19/strong-funext-from-weak/)
@@ -178,9 +211,9 @@ in `Solution.lean`. There are no others.
 
 The Lean files were first written in
 [ComputationalPathsLean](https://github.com/Arthur742Ramos/ComputationalPathsLean) (pull requests
-315, 317, 319, 322 and 323) and are copied from there under its MIT licence, with its
-copyright notice. That repository has its own list of authors. This repository adds the statements in terms of
-arbitrary pullbacks and path objects, and the port to Lean's module system.
+315, 317, 319, 322, 323 and 324) and are copied from there under its MIT licence, with its
+copyright notice. That repository has its own list of authors. This repository adds the statements in
+terms of arbitrary pullbacks and path objects, and the port to Lean's module system.
 
 ## Authors, use of AI, and licence
 
@@ -190,7 +223,7 @@ The definitions, proofs and documentation were written by Claude (Anthropic) wor
 under the direction of Arthur Freitas Ramos. Separate Claude sessions compared the original forms
 of Theorem A and of part 2 of Theorem B with den Besten's definitions and followed the proofs by hand. The statements in
 terms of arbitrary pullbacks, `SmallGroupoids.lean`, `MissingPi.lean`, `StrongChoices.lean` and the
-Lean proof of part 1 of Theorem B have only been checked by Lean. No independent human expert has reviewed the
+Lean proof of part 1 of Theorem B and of Corollaries D and E have only been checked by Lean. No independent human expert has reviewed the
 mathematics yet.
 
 MIT licence, see [LICENSE](LICENSE). To cite this work, see [CITATION.cff](CITATION.cff).

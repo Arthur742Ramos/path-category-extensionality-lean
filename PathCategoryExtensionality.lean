@@ -6,6 +6,7 @@ Authors: Arthur Freitas Ramos, Ruy J. G. B. de Queiroz, Anjolina Grisi de Olivei
 module
 
 public import PathCategoryExtensionality.AllExponentials
+public import PathCategoryExtensionality.ExponentialCorollaries
 public import PathCategoryExtensionality.MissingPi
 public import PathCategoryExtensionality.PiCandidates
 public import PathCategoryExtensionality.SmallGroupoids

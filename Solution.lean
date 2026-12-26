@@ -74,6 +74,48 @@ theorem isStrong_of_hasOrdinaryPi {C : Type u} [Category.{v} C] [CartesianMonoid
   haveI : IsFib g := ⟨hg⟩
   hA.isStrong hC
 
+/-- **Corollary D.**  Let `C` be a path category in which every two composable fibrations have an
+ordinary homotopy Pi-type.  Let `ε : E ⊗ X ⟶ Y` be an ordinary homotopy exponential and `p : Z ⟶ Y`
+a fibration.  Pull `p` back along `ε` to `a : P ⟶ E ⊗ X`, and let `A` be an ordinary homotopy Pi-type
+of `a` along the projection `E ⊗ X ⟶ E`.  Then `A.E` is a strong homotopy exponential of `X` and
+`Z`.  Its evaluation sends `(c, x)` to the second component of the value of `c` at `(A.e c, x)`. -/
+theorem isStrongExponential_of_fibration {C : Type u} [Category.{v} C]
+    [CartesianMonoidalCategory C] [PathCategory C] (hC : HasOrdinaryPi C) {E X Y Z P : C}
+    (ε : E ⊗ X ⟶ Y) (hε : IsExponential ε) {p : Z ⟶ Y} (hp : PathCategory.Fib p)
+    {a : P ⟶ E ⊗ X} {b : P ⟶ Z} (sq : IsPullback a b ε p) (A : PiCandidate a (fst E X))
+    (hA : A.IsOrdinary) :
+    IsStrongExponential
+      (A.isPullback.lift (fst A.E X) (A.e ▷ X) (whiskerRight_fst _ _).symm ≫ A.ε ≫ b) :=
+  hε.isStrongExponential_of_fibration hC hp sq A hA
+
+/-- **Corollary E.**  Let `C` be a path category in which every two composable fibrations have an
+ordinary homotopy Pi-type, and let `ε : E ⊗ X ⟶ Y` be an ordinary homotopy exponential.  Then
+evaluation is an equivalence from the groupoid of maps `T ⟶ E` to that of maps `T ⊗ X ⟶ Y`.  Written
+out, for any path objects `P`, `Q` and `O`, there is an action `M` of `ε` on paths, and for every
+such action and every `T`
+
+* every map `T ⊗ X ⟶ Y` is homotopic to the evaluation of a map `T ⟶ E` (essentially surjective);
+* every homotopy between the evaluations of two maps is the evaluation of a homotopy between them,
+  up to a homotopy over the end points (full);
+* two homotopies with the same end points are homotopic over the end points exactly if their
+  evaluations are (well defined on classes, and faithful).
+
+The composition of homotopies is not part of the statement. -/
+theorem evaluation_isEquivalence {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
+    [PathCategory C] (hC : HasOrdinaryPi C) {E X Y : C} (ε : E ⊗ X ⟶ Y) (hε : IsExponential ε)
+    (P : PathObject E) (Q : PathObject X) (O : PathObject Y) :
+    Nonempty (PathMap ε P Q O) ∧ ∀ (M : PathMap ε P Q O) (T : C),
+      (∀ h : T ⊗ X ⟶ Y, ∃ f : T ⟶ E, Homotopic ((f ▷ X) ≫ ε) h) ∧
+      (∀ (f g : T ⟶ E) (H : T ⊗ X ⟶ O.obj),
+        H ≫ O.s = (f ▷ X) ≫ ε → H ≫ O.t = (g ▷ X) ≫ ε →
+        ∃ K : T ⟶ P.obj, K ≫ P.s = f ∧ K ≫ P.t = g ∧
+          FibHomotopic (lift O.s O.t) ((K ⊗ₘ Q.r) ≫ M.map) H) ∧
+      (∀ K K' : T ⟶ P.obj, K ≫ P.s = K' ≫ P.s → K ≫ P.t = K' ≫ P.t →
+        (FibHomotopic (lift O.s O.t) ((K ⊗ₘ Q.r) ≫ M.map) ((K' ⊗ₘ Q.r) ≫ M.map) ↔
+          FibHomotopic (lift P.s P.t) K K')) :=
+  ⟨PathMap.nonempty ε P Q O, fun M T => ⟨hε.1 T, (hε.full_and_faithful hC M).1 T,
+    (hε.full_and_faithful hC M).2 T⟩⟩
+
 /-- **An example for Theorem B.**  The small groupoids form a path category, whose fibrations are
 the isofibrations and whose weak equivalences are the equivalences of groupoids, in which every two
 composable fibrations have an ordinary homotopy Pi-type.  In particular every two fibrations into
