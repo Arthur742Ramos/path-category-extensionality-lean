@@ -5,7 +5,7 @@ Authors: Arthur Freitas Ramos, Ruy J. G. B. de Queiroz, Anjolina Grisi de Olivei
 -/
 module
 
-public import PathCategoryExtensionality.PiExponentials
+public import PathCategoryExtensionality.SliceExponentialsStrong
 
 /-!
 # The two forms of homotopy Pi-types
@@ -16,11 +16,13 @@ objects, for a `PiCandidate`.  The proofs use the forms `IsPi` and `IsStrongPi` 
 homotopy over the end points (`Cell`).  This file connects the two.
 
 * `PiCandidate.IsOrdinary.isPi`: an ordinary candidate gives an `IsPi`.
-* `HasOrdinaryPi.hasPi` and `HasPi.hasOrdinaryPi`: having all of them is the same in both forms.
+* `HasOrdinaryPi.hasPi`, `HasPi.hasOrdinaryPi` and `hasOrdinarySliceExponentials_iff`: having all of
+  them, or all exponentials in the slices, is the same in both forms.
 * `PiCandidate.isStrong_of_isStrongPi`: an `IsStrongPi` gives a strong candidate.  The map on paths
   is a representative of the value of the generic path (`Cell.gen`).
 * `PiCandidate.IsOrdinary.isStrong`: so in a path category with all ordinary homotopy Pi-types,
   every ordinary homotopy Pi-type is strong.
+* `PiCandidate.IsOrdinary.isStrong_of_slices`: the same for the exponentials in the slices.
 -/
 
 @[expose] public section
@@ -228,12 +230,9 @@ theorem _root_.PathCategories.HasOrdinaryPi.hasPi (hC : HasOrdinaryPi C) : HasPi
   obtain ⟨A, hA⟩ := hC f g IsFib.out IsFib.out
   exact ⟨A.E, A.e, inferInstance, A.eval, hA.isPi⟩
 
-/-- And conversely. -/
-theorem _root_.PathCategories.HasPi.hasOrdinaryPi (hC : HasPi C) : HasOrdinaryPi C := by
-  intro X I J f g hf hg
-  have : IsFib f := ⟨hf⟩
-  have : IsFib g := ⟨hg⟩
-  obtain ⟨E, e, _, ε, hε⟩ := hC f g
+/-- An ordinary homotopy Pi-type for the chosen pullbacks gives an ordinary candidate. -/
+theorem _root_.PathCategories.IsPi.exists_isOrdinary {E : C} {e : E ⟶ J} [IsFib e] {ε : Fp e g ⟶ X}
+    (hε : IsPi e g f ε) : ∃ A : PiCandidate f g, A.IsOrdinary := by
   let A : PiCandidate f g :=
     { E := E, e := e, fib := IsFib.out, dom := Fp e g, fn := Fp.fst e g, arg := Fp.snd e g
       isPullback := Fp.isPullback e g, ε := ε, over := hε.over }
@@ -254,9 +253,49 @@ theorem _root_.PathCategories.HasPi.hasOrdinaryPi (hC : HasPi C) : HasOrdinaryPi
     have := (fibHomotopic_iff_ho.1 k).pre (sq.lift (Fp.fst d g) (Fp.snd d g) (Fp.w _ _))
     rwa [A.lift_value sq a h, A.lift_value sq a' h'] at this
 
+omit [IsFib f] [IsFib g] in
+/-- And conversely. -/
+theorem _root_.PathCategories.HasPi.hasOrdinaryPi (hC : HasPi C) : HasOrdinaryPi C := by
+  intro X I J f g hf hg
+  have : IsFib f := ⟨hf⟩
+  have : IsFib g := ⟨hg⟩
+  obtain ⟨E, e, _, ε, hε⟩ := hC f g
+  exact hε.exists_isOrdinary
+
+omit [IsFib f] [IsFib g] in
+/-- **The two forms of having all ordinary homotopy exponentials in the slices agree**: as homotopy
+Pi-types of constant families, and with the maps and homotopies over the base object written out
+(`IsSliceExponential`). -/
+theorem _root_.PathCategories.hasOrdinarySliceExponentials_iff :
+    HasOrdinarySliceExponentials C ↔ HasSliceExponentials C := by
+  refine ⟨fun hC X Y I x y _ _ => ?_, fun hC X Y I P x y p q sq hx hy => ?_⟩
+  · obtain ⟨A, hA⟩ := hC (Fp.isPullback x y) IsFib.out IsFib.out
+    exact ⟨A.E, A.e, inferInstance, _, hA.isPi.isSliceExponential⟩
+  · have : IsFib x := ⟨hx⟩
+    have : IsFib y := ⟨hy⟩
+    have : IsFib p := ⟨PathCategory.fib_pullback sq hy⟩
+    obtain ⟨E, e, _, ε, hε⟩ := hC.exists_isPi sq.flip
+    exact hε.exists_isOrdinary
+
+omit [IsFib f] [IsFib g] in
+/-- If all ordinary homotopy Pi-types exist, so do all ordinary homotopy exponentials in the
+slices. -/
+theorem _root_.PathCategories.HasOrdinaryPi.hasOrdinarySliceExponentials (hC : HasOrdinaryPi C) :
+    HasOrdinarySliceExponentials C := fun sq hx hy =>
+  hC _ _ (PathCategory.fib_pullback sq hy) hx
+
 /-- **If a path category has all ordinary homotopy Pi-types, they are all strong.** -/
 theorem IsOrdinary.isStrong (hC : HasOrdinaryPi C) (hA : A.IsOrdinary) : A.IsStrong :=
   isStrong_of_isStrongPi hA.1 (hA.isPi.isStrongPi hC.hasPi)
+
+/-- **If a path category has all ordinary homotopy exponentials in its slices, they are all
+strong.** -/
+theorem IsOrdinary.isStrong_of_slices (hC : HasOrdinarySliceExponentials C) (hA : A.IsOrdinary)
+    {Y : C} {q : X ⟶ Y} {y : Y ⟶ J} (sq : IsPullback f q g y) (hy : PathCategory.Fib y) :
+    A.IsStrong :=
+  have : IsFib y := ⟨hy⟩
+  isStrong_of_isStrongPi hA.1
+    (hA.isPi.isStrongPi_of_constant (hasOrdinarySliceExponentials_iff.1 hC) sq.flip)
 
 end PiCandidate
 

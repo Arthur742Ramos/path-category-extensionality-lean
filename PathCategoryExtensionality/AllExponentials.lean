@@ -18,7 +18,8 @@ In the path category of the small torsion groupoids (`TorsionGroupoids.lean`):
   `not_isStrongExponential`.
 
 So extensionality in the weak form, for all function spaces between two objects, does not give the
-strong form.
+strong form.  It does if the function spaces over every object are given as well
+(`SliceExponentialsStrong.lean`).
 
 The function space `functions X Y` has all functors from `X` to `Y` as objects.  Its arrows are
 only some of the isomorphisms, because the loops need finite order.  Choose an isomorphism between

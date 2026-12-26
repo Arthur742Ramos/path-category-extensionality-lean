@@ -25,17 +25,21 @@ those of
 * M. den Besten, *On homotopy exponentials in path categories*, arXiv:2010.14313, Definitions 2.1,
   4.4 and 4.5.  Path categories are due to B. van den Berg and I. Moerdijk, arXiv:1603.02456.
 
-The answer has two parts, and there is an example for the second.
+Theorem A and part 1 of Theorem B answer this together.  The function spaces of `C` itself are not
+enough, and the function spaces of all slices of `C` are.
 
-* `ordinary_exponentials_not_strong` (Theorem A and Corollary C): not if this is only known for
-  function spaces between two objects, even if every two objects have one.  After Example 4.9 den
+* `ordinary_exponentials_not_strong` (Theorem A and Corollary C): **no**, if only the ordinary
+  function spaces between any two objects of the path category are given.  After Example 4.9 den
   Besten writes that no example of an ordinary homotopy exponential that is not strong is available,
   and suspects that the two notions differ.  This gives an example of that kind.
-* `isStrong_of_hasOrdinaryPi` and `isStrongExponential_of_hasOrdinaryPi` (Theorem B): yes, if *all*
-  ordinary homotopy Pi-types exist.  Nothing is claimed for a single Pi-type.  When functions
+* `isStrong_of_sliceExponentials` and `isStrongExponential_of_sliceExponentials` (Theorem B, part
+  1): **yes**, if for every object `I` any two fibrations into `I` have an ordinary function space
+  over `I`.  Nothing is claimed for a path category that has only some of them.  When functions
   compute strictly this is a theorem of Voevodsky in type theory, written up by Lumsdaine in 2011.
-* `smallGroupoids_hasOrdinaryPi`: the path category of small groupoids satisfies the hypothesis of
-  Theorem B.  It is the groupoid model of Hofmann and Streicher.
+* `isStrong_of_hasOrdinaryPi` (Theorem B, part 2): the same for dependent function spaces, if all
+  ordinary homotopy Pi-types exist.
+* `smallGroupoids_hasOrdinaryPi`: an example.  The path category of small groupoids, the groupoid
+  model of Hofmann and Streicher, satisfies the hypotheses of both parts of Theorem B.
 
 ## How the definitions match den Besten's
 
@@ -50,8 +54,12 @@ The answer has two parts, and there is an example for the second.
   filler, both only up to equivalence.  The strong forms ask for some choice with the property, so
   that "not strong" excludes every choice.  Pullbacks are not chosen: a condition about `T ×_J I` is
   stated for every pullback.
+* An exponential in the slice over `I` is stated as a homotopy Pi-type of a constant family, see
+  `HasOrdinarySliceExponentials`.  In a slice only fibrations into `I` are objects, so only they
+  test an exponential there.  Here all maps into `I` do.  This makes no difference (van den Berg and
+  Moerdijk, Remark 5.3; `isPi_of_fibrations` in the library).
 
-The four theorem bodies marked `sorry` are the only omissions; `Solution.lean` proves them.
+The five theorem bodies marked `sorry` are the only omissions; `Solution.lean` proves them.
 -/
 
 @[expose] public section
@@ -264,6 +272,15 @@ def HasOrdinaryPi : Prop :=
   ∀ {X I J : C} (f : X ⟶ I) (g : I ⟶ J), PathCategory.Fib f → PathCategory.Fib g →
     ∃ A : PiCandidate f g, A.IsOrdinary
 
+variable (C) in
+/-- Every two fibrations `x : X ⟶ I` and `y : Y ⟶ I` into the same object have an ordinary homotopy
+exponential in the slice over `I`.  A map `T ×_I X ⟶ Y` over `I` is the same as a map
+`T ×_I X ⟶ X ×_I Y` over `X`.  So this exponential is a homotopy Pi-type along `x` of the constant
+family `Y`, that is, of the projection `p : X ×_I Y ⟶ X`.  Here `P` is any pullback `X ×_I Y`. -/
+def HasOrdinarySliceExponentials : Prop :=
+  ∀ {X Y I P : C} {x : X ⟶ I} {y : Y ⟶ I} {p : P ⟶ X} {q : P ⟶ Y}, IsPullback p q x y →
+    PathCategory.Fib x → PathCategory.Fib y → ∃ A : PiCandidate p x, A.IsOrdinary
+
 /-! ## The groupoids of Theorem A -/
 
 /-- A groupoid is *torsion* if every loop in it has finite order. -/
@@ -328,36 +345,47 @@ whose weak equivalences are the equivalences of groupoids, such that
 
 * every two objects have an ordinary homotopy exponential;
 * the natural numbers and the one-object groupoid of the roots of unity have no strong one;
-* some two composable fibrations have no ordinary homotopy Pi-type. -/
+* for some object `I`, some two fibrations into `I` have no ordinary homotopy exponential in the
+  slice over `I`;
+* so some two composable fibrations have no ordinary homotopy Pi-type. -/
 theorem ordinary_exponentials_not_strong :
     ∃ (_ : CartesianMonoidalCategory TorsionGroupoid) (_ : PathCategory TorsionGroupoid),
       (∀ {A B : TorsionGroupoid} (F : A ⟶ B), PathCategory.Fib F ↔ IsoFib F) ∧
       (∀ {A B : TorsionGroupoid} (F : A ⟶ B), PathCategory.Weq F ↔ Functor.IsEquivalence F) ∧
       (∀ X Y : TorsionGroupoid, ∃ (E : TorsionGroupoid) (ε : E ⊗ X ⟶ Y), IsExponential ε) ∧
       (∀ (E : TorsionGroupoid) (ε : E ⊗ numbers ⟶ loops), ¬ IsStrongExponential ε) ∧
-      ¬ HasOrdinaryPi TorsionGroupoid := by
+      ¬ HasOrdinarySliceExponentials TorsionGroupoid ∧ ¬ HasOrdinaryPi TorsionGroupoid := by
   sorry
 
-/-- **Theorem B for Pi-types.**  Let `C` be a path category in which every two composable
-fibrations have an ordinary homotopy Pi-type.  Then every ordinary homotopy Pi-type in `C` is
-strong. -/
+/-- **Theorem B, part 1.**  Let `C` be a path category in which, for every object `I`, every two
+fibrations into `I` have an ordinary homotopy exponential in the slice over `I`.  Then all these
+exponentials are strong: for `x : X ⟶ I` and `y : Y ⟶ I`, every ordinary homotopy Pi-type along `x`
+of the constant family `X ×_I Y ⟶ X` is strong. -/
+theorem isStrong_of_sliceExponentials {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
+    [PathCategory C] (hC : HasOrdinarySliceExponentials C) {X Y I P : C} {x : X ⟶ I} {y : Y ⟶ I}
+    {p : P ⟶ X} {q : P ⟶ Y} (sq : IsPullback p q x y) (hx : PathCategory.Fib x)
+    (hy : PathCategory.Fib y) (A : PiCandidate p x) (hA : A.IsOrdinary) : A.IsStrong := by
+  sorry
+
+/-- **Theorem B, part 1, for two objects.**  Under the same assumption on the slices, every ordinary
+homotopy exponential of two objects of `C` is strong. -/
+theorem isStrongExponential_of_sliceExponentials {C : Type u} [Category.{v} C]
+    [CartesianMonoidalCategory C] [PathCategory C] (hC : HasOrdinarySliceExponentials C) {E X Y : C}
+    (ε : E ⊗ X ⟶ Y) (hε : IsExponential ε) : IsStrongExponential ε := by
+  sorry
+
+/-- **Theorem B, part 2.**  Let `C` be a path category in which every two composable fibrations have
+an ordinary homotopy Pi-type.  Then every ordinary homotopy Pi-type in `C` is strong. -/
 theorem isStrong_of_hasOrdinaryPi {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
     [PathCategory C] (hC : HasOrdinaryPi C) {X I J : C} {f : X ⟶ I} {g : I ⟶ J}
     (hf : PathCategory.Fib f) (hg : PathCategory.Fib g) (A : PiCandidate f g)
     (hA : A.IsOrdinary) : A.IsStrong := by
   sorry
 
-/-- **Theorem B for exponentials.**  Let `C` be a path category in which every two composable
-fibrations have an ordinary homotopy Pi-type.  Then every ordinary homotopy exponential in `C` is
-strong. -/
-theorem isStrongExponential_of_hasOrdinaryPi {C : Type u} [Category.{v} C]
-    [CartesianMonoidalCategory C] [PathCategory C] (hC : HasOrdinaryPi C) {E X Y : C}
-    (ε : E ⊗ X ⟶ Y) (hε : IsExponential ε) : IsStrongExponential ε := by
-  sorry
-
 /-- **An example for Theorem B.**  The small groupoids form a path category, whose fibrations are
 the isofibrations and whose weak equivalences are the equivalences of groupoids, in which every two
-composable fibrations have an ordinary homotopy Pi-type. -/
+composable fibrations have an ordinary homotopy Pi-type.  In particular every two fibrations into
+the same object have an ordinary homotopy exponential in the slice over it. -/
 theorem smallGroupoids_hasOrdinaryPi :
     ∃ (_ : CartesianMonoidalCategory Grpd.{u, u}) (_ : PathCategory Grpd.{u, u}),
       (∀ {A B : Grpd.{u, u}} (F : A ⟶ B), PathCategory.Fib F ↔ IsoFib F) ∧

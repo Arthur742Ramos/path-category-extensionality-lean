@@ -33,8 +33,8 @@ object in each component.  The quotient measures the difference of two loops, so
 order.
 
 In this path category every two objects have an ordinary homotopy exponential
-(`AllExponentials.lean`).  In a calculus with dependent functions in all contexts the answer is
-different: see `OrdinaryPiStrong.lean` for path categories.
+(`AllExponentials.lean`).  If every slice of a path category has all ordinary homotopy exponentials,
+they are all strong (`SliceExponentialsStrong.lean`).
 -/
 
 @[expose] public section

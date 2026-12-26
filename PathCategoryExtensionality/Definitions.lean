@@ -248,6 +248,15 @@ def HasOrdinaryPi : Prop :=
   ∀ {X I J : C} (f : X ⟶ I) (g : I ⟶ J), PathCategory.Fib f → PathCategory.Fib g →
     ∃ A : PiCandidate f g, A.IsOrdinary
 
+variable (C) in
+/-- Every two fibrations `x : X ⟶ I` and `y : Y ⟶ I` into the same object have an ordinary homotopy
+exponential in the slice over `I`.  A map `T ×_I X ⟶ Y` over `I` is the same as a map
+`T ×_I X ⟶ X ×_I Y` over `X`.  So this exponential is a homotopy Pi-type along `x` of the constant
+family `Y`, that is, of the projection `p : X ×_I Y ⟶ X`.  Here `P` is any pullback `X ×_I Y`. -/
+def HasOrdinarySliceExponentials : Prop :=
+  ∀ {X Y I P : C} {x : X ⟶ I} {y : Y ⟶ I} {p : P ⟶ X} {q : P ⟶ Y}, IsPullback p q x y →
+    PathCategory.Fib x → PathCategory.Fib y → ∃ A : PiCandidate p x, A.IsOrdinary
+
 /-! ## The groupoids of Theorem A -/
 
 /-- A groupoid is *torsion* if every loop in it has finite order. -/

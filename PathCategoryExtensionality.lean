@@ -9,6 +9,7 @@ public import PathCategoryExtensionality.AllExponentials
 public import PathCategoryExtensionality.MissingPi
 public import PathCategoryExtensionality.PiCandidates
 public import PathCategoryExtensionality.SmallGroupoids
+public import PathCategoryExtensionality.SliceExponentialsStrong
 public import PathCategoryExtensionality.StrongChoices
 public import PathCategoryExtensionality.WeakExponential
 

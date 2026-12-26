@@ -10,10 +10,13 @@ project:
     First, in the path category of small groupoids in which loops at the same object commute and every
     loop has finite order, any two objects have an ordinary homotopy exponential, but the set of
     natural numbers and the one-object groupoid of the roots of unity have no strong one. Second, in a
-    path category in which every two composable fibrations have an ordinary homotopy Pi-type, every
-    ordinary homotopy Pi-type and every ordinary homotopy exponential is strong. It follows that the
-    category of groupoids above does not have all ordinary homotopy Pi-types.
-    The path category of all small groupoids has them.
+    path category in which every two fibrations into the same object have an ordinary homotopy
+    exponential over that object, all these exponentials are strong. So the function spaces of a path
+    category are not enough for the strong form, and those of all its slices are. The same holds for
+    dependent functions: if every two composable fibrations have an ordinary homotopy Pi-type, then
+    every ordinary homotopy Pi-type is strong. It follows that the category of groupoids above lacks
+    an ordinary homotopy exponential in some slice, and an ordinary homotopy Pi-type. The path category
+    of all small groupoids has all ordinary homotopy Pi-types.
   authors:
     - "Arthur Freitas Ramos"
     - "Ruy J. G. B. de Queiroz"
@@ -41,7 +44,7 @@ sources:
       of an ordinary homotopy exponential that is not strong was available, and suspects that the two
       notions are distinct. The example here is of that kind. It is not taken from the paper. A search
       of the literature found no earlier example, which does not show that there is none. The
-      theorem on Pi-types is not in the paper either.
+      theorems on strong function spaces are not in the paper either.
   - title: "Strong functional extensionality from weak"
     authors: ["Peter LeFanu Lumsdaine"]
     contributors:
@@ -54,8 +57,9 @@ sources:
     location: "Homotopy Type Theory blog, 19 December 2011"
     relationship: "adapts"
     note: >-
-      The corresponding theorem for type theory in which functions compute strictly. The theorem on
-      Pi-types here carries it over to path categories, where evaluation computes only up to homotopy.
+      The corresponding theorem for type theory in which functions compute strictly. The theorems
+      on strong function spaces here carry it over to path categories, where evaluation computes only up
+      to homotopy.
       The proof needs extra steps for that.
   - title: "Exact completion of path categories and algebraic set theory. Part I: Exact completion of path categories"
     authors: ["Benno van den Berg", "Ieke Moerdijk"]
@@ -84,7 +88,7 @@ related_formalizations:
   - id: "https://github.com/Arthur742Ramos/ComputationalPathsLean"
     relationship: "builds-on"
     note: >-
-      The library files are copied from there (pull requests 315, 317, 319 and 322), under its MIT
+      The library files are copied from there (pull requests 315, 317, 319, 322 and 323), under its MIT
       licence. That repository has its own list of authors.
       This repository adds the statements for arbitrary pullbacks and path objects, the proof that they
       agree with the forms used in the proofs, and the port to Lean's module system.
@@ -94,9 +98,10 @@ related_formalizations:
 
 status:
   scope: >-
-    comparator.json selects the four theorems of Challenge.lean. All are proved in Solution.lean. The
-    theorem on Pi-types assumes that every two composable fibrations have an ordinary homotopy Pi-type;
-    nothing is claimed for a single Pi-type. The consequences of the theorem together with den Besten's
+    comparator.json selects the five theorems of Challenge.lean. All are proved in Solution.lean. The
+    theorems on strong function spaces assume all ordinary homotopy exponentials in all slices, or all
+    ordinary homotopy Pi-types; nothing is claimed for a path category that has only some of them.
+    Whether the first assumption implies the second is not settled here. The consequences of the theorem together with den Besten's
     Propositions 5.1 and 5.4 and Corollary 5.5 are not formalized.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -107,12 +112,17 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
-    - declaration: "PathCategories.isStrong_of_hasOrdinaryPi"
+    - declaration: "PathCategories.isStrong_of_sliceExponentials"
       file: "Solution.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
-    - declaration: "PathCategories.isStrongExponential_of_hasOrdinaryPi"
+    - declaration: "PathCategories.isStrongExponential_of_sliceExponentials"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "PathCategories.isStrong_of_hasOrdinaryPi"
       file: "Solution.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -139,7 +149,9 @@ automation:
   spend_usd: "not tracked"
   notes: >-
     The proofs were first written on paper, checked by a separate Claude session, and then formalized.
-    Challenge.lean has four deliberate holes, one for each theorem.
+    The theorem on slices was proposed, with a proof on paper, by a separate Claude session that
+    reviewed the other results.
+    Challenge.lean has five deliberate holes, one for each theorem.
 
 fidelity:
   divergences: >-
@@ -147,7 +159,9 @@ fidelity:
     maps. Here the properties are written out for maps and homotopies, for every test object. The
     groupoids need a choice of path objects, and the functor needs a filler. The strong forms ask for
     some choice with the property, so the negative result excludes every choice; StrongChoices.lean
-    proves that every choice then has the property, for the forms used in the proofs. The class PathCategory
+    proves that every choice then has the property, for the forms used in the proofs. An exponential in
+    a slice is stated as a homotopy Pi-type of a constant family, tested on all maps and not only on
+    fibrations; PiCandidates.lean proves that this gives an equivalent assumption. The class PathCategory
     states the seven axioms of Definition 2.1 as nine properties and assumes chosen finite products
     (Mathlib's CartesianMonoidalCategory), which the definition only implies. Smallness: the groupoids of the example have
     their objects and arrows in Type.
@@ -159,7 +173,8 @@ review:
     The separate sessions compared the definitions of the original files with den Besten's paper, and
     followed the proofs by hand. The restatement for arbitrary pullbacks and path objects in this
     repository is checked by Lean against those files (PiCandidates.lean). It has had no separate
-    review, nor have SmallGroupoids.lean, MissingPi.lean and StrongChoices.lean. No independent human expert has reviewed the mathematics.
+    review, nor have SmallGroupoids.lean, MissingPi.lean, StrongChoices.lean and the Lean proof of the
+    theorem on slices. No independent human expert has reviewed the mathematics.
 
 alignment:
   namespace: "PathCategories"
@@ -168,24 +183,27 @@ alignment:
       lean: "PathCategories.ordinary_exponentials_not_strong"
       module: "Challenge.lean"
       status: "proved"
-      note: >-
-        One path category in which all ordinary homotopy exponentials exist, but not all strong ones,
-        and not all ordinary homotopy Pi-types.
-    - source: "Definition 4.5 of den Besten; the type-theoretic version is Voevodsky's theorem"
+      note: "One path category in which all ordinary homotopy exponentials exist, but not all strong ones, not all ordinary ones in the slices, and not all ordinary homotopy Pi-types."
+    - source: "Definition 4.4 of den Besten, in the slices C(I) of Lemma 2.3; the type-theoretic version is Voevodsky's theorem"
+      lean: "PathCategories.isStrong_of_sliceExponentials"
+      module: "Challenge.lean"
+      status: "proved"
+      note: "If all ordinary homotopy exponentials exist in every slice, they are all strong. An exponential in a slice is stated as a homotopy Pi-type of a constant family."
+    - source: "Definition 4.4 of den Besten"
+      lean: "PathCategories.isStrongExponential_of_sliceExponentials"
+      module: "Challenge.lean"
+      status: "proved"
+      note: "If all ordinary homotopy exponentials exist in every slice, every ordinary homotopy exponential of two objects is strong."
+    - source: "Definition 4.5 of den Besten"
       lean: "PathCategories.isStrong_of_hasOrdinaryPi"
       module: "Challenge.lean"
       status: "proved"
       note: "If all ordinary homotopy Pi-types exist, they are all strong."
-    - source: "Definition 4.4 of den Besten"
-      lean: "PathCategories.isStrongExponential_of_hasOrdinaryPi"
-      module: "Challenge.lean"
-      status: "proved"
-      note: "If all ordinary homotopy Pi-types exist, every ordinary homotopy exponential is strong."
     - source: "Hofmann and Streicher, the groupoid model of type theory"
       lean: "PathCategories.smallGroupoids_hasOrdinaryPi"
       module: "Challenge.lean"
       status: "proved"
-      note: "The path category of small groupoids satisfies the hypothesis of the theorem on Pi-types."
+      note: "The path category of small groupoids satisfies the hypotheses of both theorems on strong function spaces."
 
 acknowledgements: >-
   Thanks to the authors and contributors of Lean 4, Mathlib and the Palomar Registry.

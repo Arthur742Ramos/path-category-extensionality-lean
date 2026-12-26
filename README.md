@@ -4,12 +4,15 @@ Suppose that functions with homotopic values are always homotopic. Does every ho
 values then come from a homotopy between the functions?
 
 This repository answers the question for path categories, in Lean 4 with Mathlib. The answer depends
-on which function spaces the category has.
+on where the function spaces are given.
 
-| What the path category has | Does every homotopy between values come from one between functions? | Theorem |
+| What the path category C has | Does every homotopy between values come from one between functions? | Theorem |
 | --- | --- | --- |
-| An ordinary function space for every two objects | Not always: there is a counterexample | A |
-| An ordinary dependent function type for every two composable fibrations | Always | B |
+| An ordinary function space for any two objects of C | Not always: there is a counterexample | A |
+| An ordinary function space for any two objects of each slice of C | Always | B, part 1 |
+
+So the function spaces of C are not enough, and those of all its slices are. The second result has a
+version for dependent functions (Theorem B, part 2).
 
 ## The setting
 
@@ -28,7 +31,7 @@ category (Definition 4.4), and in the same way three kinds of Pi-type (Definitio
 
 ## The results
 
-[`Challenge.lean`](Challenge.lean) states four theorems with all their definitions, and imports
+[`Challenge.lean`](Challenge.lean) states five theorems with all their definitions, and imports
 nothing but Mathlib. [`Solution.lean`](Solution.lean) proves them from the library.
 
 **Theorem A and Corollary C** (`PathCategories.ordinary_exponentials_not_strong`). Take the small
@@ -37,16 +40,25 @@ category, with isofibrations as fibrations and equivalences as weak equivalences
 
 * any two objects have an ordinary homotopy exponential;
 * the set of natural numbers and the one-object groupoid of the roots of unity have no strong one;
-* some two composable fibrations have no ordinary homotopy Pi-type.
+* over some object, some two fibrations have no ordinary homotopy exponential;
+* so some two composable fibrations have no ordinary homotopy Pi-type.
 
-`MissingPi.lean` names a missing Pi-type, with a direct proof (`PathCategories.not_isPi_pathsFrom`):
-the product of the constant family with value the groupoid of the roots of unity, over the paths in
-that groupoid that start at its object.
+`MissingPi.lean` and `SliceExponentialsStrong.lean` name what is missing. Let G be the one-object
+groupoid of the roots of unity. In the slice over G, the paths that start at the object of G and the
+constant family G have no ordinary homotopy exponential
+(`PathCategories.not_isSliceExponential_pathsFrom`, from `PathCategories.not_isPi_pathsFrom`).
 
-**Theorem B** (`PathCategories.isStrong_of_hasOrdinaryPi` and
-`PathCategories.isStrongExponential_of_hasOrdinaryPi`). Let C be a path category in which every two
-composable fibrations have an ordinary homotopy Pi-type. Then every ordinary homotopy Pi-type in C is
-strong, and so is every ordinary homotopy exponential.
+**Theorem B, part 1** (`PathCategories.isStrong_of_sliceExponentials` and
+`PathCategories.isStrongExponential_of_sliceExponentials`). Let C be a path category in which, for
+every object I, any two fibrations into I have an ordinary homotopy exponential in the slice over I.
+Then all these exponentials are strong, and so is every ordinary homotopy exponential of two objects
+of C.
+
+**Theorem B, part 2** (`PathCategories.isStrong_of_hasOrdinaryPi`). Let C be a path category in which
+every two composable fibrations have an ordinary homotopy Pi-type. Then every ordinary homotopy
+Pi-type in C is strong. The hypothesis of part 2 implies that of part 1
+(`PathCategories.HasOrdinaryPi.hasOrdinarySliceExponentials`). Whether the converse holds is open
+here.
 
 **An example for Theorem B** (`PathCategories.smallGroupoids_hasOrdinaryPi`). The path category of all
 small groupoids, which is the groupoid model of Hofmann and Streicher, has an ordinary homotopy
@@ -54,8 +66,9 @@ Pi-type for every two composable fibrations.
 
 ### What is not claimed
 
-* Theorem B assumes *all* ordinary homotopy Pi-types. It says nothing about a path category that has
-  only one of them, and Theorem A shows that all ordinary exponentials are not enough.
+* Theorem B assumes *all* function spaces over all objects, or *all* Pi-types. It says nothing about a
+  path category that has only some of them. Theorem A shows that the function spaces over the terminal
+  object are not enough.
 * Theorem B carries a known theorem of type theory over to a setting where functions compute only up
   to a homotopy. It fills a gap in known work.
 * The Lean name `TorsionGroupoid` is short for the groupoids of Theorem A. Its definition asks that
@@ -78,6 +91,10 @@ Pi-type for every two composable fibrations.
   (`PathCategories.isStrongExponential_iff`, and `PathCategories.isStrongPi_iff` for Pi-types over
   chosen pullbacks).
 * Pullbacks are not chosen. A condition about `T ×_J I` is stated for every pullback.
+* An exponential of X and Y in the slice over I is stated as a homotopy Pi-type along X → I of the
+  constant family X ×_I Y → X (`HasOrdinarySliceExponentials`). The library also has the direct form,
+  with the maps and homotopies over I written out and tested on fibrations into I only, and proves
+  that the two hypotheses are equivalent (`PathCategories.hasOrdinarySliceExponentials_iff`).
 
 ## How the proofs go
 
@@ -91,9 +108,12 @@ that divides N. The orders of the members of a sequence need not have a common b
 **Theorem B.** It is enough to find a loop of one function f whose value at each point z is a given
 loop h(z).
 
-1. For each point z there is a loop of f whose value at z is h(z). It comes from functions into pairs.
+1. For each point z there is a loop of f whose value at z is h(z). Part 2 gets it from dependent
+   functions into pairs. Part 1 uses functions into pairs that don't depend on the argument. The first
+   component of such a pair can then move along a loop, which adds a factor to the value. The factor
+   is itself the value of a loop, and is divided out.
 2. The constant function at f, as a function of z, has a loop whose value at z is the loop of step 1.
-   This uses Pi-types over a space of paths.
+   This uses functions from a space of paths, in a slice.
 3. Apply the function to z twice. The loop of step 2 becomes one loop of f, and its value at z is
    h(z), because homotopies are natural.
 
@@ -108,7 +128,9 @@ every root of unity has an order that divides m.
 | `Definitions.lean` | the definitions that `Challenge.lean` repeats |
 | `Lifting.lean`, `Cells.lean` | lifting in path categories; homotopies up to homotopy (`Cell`) |
 | `HomotopyPi.lean` | Pi-types for chosen pullbacks and path objects |
-| `PiLoopAt.lean`, `PiLoops.lean`, `PiConstantLoop.lean`, `OrdinaryPiStrong.lean` | the steps of Theorem B |
+| `PiLoopAt.lean`, `PiLoops.lean`, `PiConstantLoop.lean`, `OrdinaryPiStrong.lean` | the steps of Theorem B, part 2 |
+| `SliceExponentials.lean` | function spaces in the slices; fibrations are enough to test a Pi-type |
+| `ExponentialLoopAt.lean`, `SliceExponentialsStrong.lean` | step 1 for the slices, and Theorem B, part 1 |
 | `PiCandidates.lean` | the definitions without choices agree with those of `HomotopyPi.lean` |
 | `PiExponentials.lean` | exponentials as Pi-types, and Corollary C |
 | `StrongChoices.lean` | being strong does not depend on the path objects |
@@ -127,7 +149,7 @@ python3 scripts/check_submission.py     # statements, definitions and metadata a
 scripts/verify-comparator.sh    # Solution proves Challenge; needs Linux and bubblewrap
 ```
 
-Lean and Mathlib are pinned to v4.37.1. The four `sorry`s in `Challenge.lean` stand for the proofs
+Lean and Mathlib are pinned to v4.37.1. The five `sorry`s in `Challenge.lean` stand for the proofs
 in `Solution.lean`. There are no others.
 
 ## Sources and credit
@@ -150,7 +172,7 @@ in `Solution.lean`. There are no others.
 
 The Lean files were first written in
 [ComputationalPathsLean](https://github.com/Arthur742Ramos/ComputationalPathsLean) (pull requests
-315, 317, 319 and 322) and are copied from there under its MIT licence, with its
+315, 317, 319, 322 and 323) and are copied from there under its MIT licence, with its
 copyright notice. That repository has its own list of authors. This repository adds the statements in terms of
 arbitrary pullbacks and path objects, and the port to Lean's module system.
 
@@ -160,9 +182,9 @@ Arthur Freitas Ramos, Ruy J. G. B. de Queiroz and Anjolina Grisi de Oliveira.
 
 The definitions, proofs and documentation were written by Claude (Anthropic) working in Claude Code
 under the direction of Arthur Freitas Ramos. Separate Claude sessions compared the original forms
-of Theorems A and B with den Besten's definitions and followed the proofs by hand. The statements in
-terms of arbitrary pullbacks, `SmallGroupoids.lean`, `MissingPi.lean` and `StrongChoices.lean` have
-only been checked by Lean. No independent human expert has reviewed the
+of Theorem A and of part 2 of Theorem B with den Besten's definitions and followed the proofs by hand. The statements in
+terms of arbitrary pullbacks, `SmallGroupoids.lean`, `MissingPi.lean`, `StrongChoices.lean` and the
+Lean proof of part 1 of Theorem B have only been checked by Lean. No independent human expert has reviewed the
 mathematics yet.
 
 MIT licence, see [LICENSE](LICENSE). To cite this work, see [CITATION.cff](CITATION.cff).
