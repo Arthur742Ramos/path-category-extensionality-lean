@@ -150,12 +150,13 @@ in `Solution.lean`. There are no others.
 
 The Lean files were first written in
 [ComputationalPathsLean](https://github.com/Arthur742Ramos/ComputationalPathsLean) (pull requests
-315, 317, 319 and 322) and are copied from there. This repository adds the statements in terms of
+315, 317, 319 and 322) and are copied from there under its MIT licence, with its
+copyright notice. That repository has its own list of authors. This repository adds the statements in terms of
 arbitrary pullbacks and path objects, and the port to Lean's module system.
 
 ## Authors, use of AI, and licence
 
-Arthur Freitas Ramos, David Barros Hulak and Ruy J. G. B. de Queiroz.
+Arthur Freitas Ramos, Ruy J. G. B. de Queiroz and Anjolina Grisi de Oliveira.
 
 The definitions, proofs and documentation were written by Claude (Anthropic) working in Claude Code
 under the direction of Arthur Freitas Ramos. Separate Claude sessions compared the original forms

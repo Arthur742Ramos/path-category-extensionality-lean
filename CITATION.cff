@@ -5,10 +5,11 @@ type: software
 authors:
   - family-names: Ramos
     given-names: Arthur Freitas
-  - family-names: Hulak
-    given-names: David Barros
   - family-names: Queiroz
     given-names: Ruy J. G. B.
+    name-particle: de
+  - family-names: Oliveira
+    given-names: Anjolina Grisi
     name-particle: de
 version: "0.1.0"
 license: MIT
