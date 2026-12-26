@@ -39,8 +39,9 @@ The answer has two parts, and there is an example for the second.
 
 ## How the definitions match den Besten's
 
-* `PathCategory` has the axioms of Definition 2.1.  Binary products are chosen data (Mathlib's
-  `CartesianMonoidalCategory`); in a path category they exist by axioms 2 and 6.
+* `PathCategory` states the seven axioms of Definition 2.1 as nine properties, because axioms 2 and
+  5 are split in two.  It also assumes chosen finite products (Mathlib's
+  `CartesianMonoidalCategory`), which Definition 2.1 only implies, by axioms 2 and 6.
 * Den Besten asks that a functor between groupoids of maps is essentially surjective (weak), also
   essentially injective (ordinary), or essentially surjective and full (strong).  The arrows of
   these groupoids are homotopies up to homotopy over the end points.  Here the conditions are

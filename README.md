@@ -65,8 +65,9 @@ Pi-type for every two composable fibrations.
 
 ## How the statements match the sources
 
-* `PathCategory` has the axioms of den Besten's Definition 2.1. Binary products are chosen data
-  (Mathlib's `CartesianMonoidalCategory`). In a path category they exist by axioms 2 and 6.
+* `PathCategory` states the seven axioms of den Besten's Definition 2.1 as nine properties, because
+  axioms 2 and 5 are split in two. It also assumes chosen finite products (Mathlib's
+  `CartesianMonoidalCategory`). Definition 2.1 only implies that they exist, by axioms 2 and 6.
 * Den Besten asks that evaluation, a functor between groupoids of maps, is essentially surjective
   (weak), also essentially injective (ordinary), or essentially surjective and full (strong). The
   arrows of these groupoids are homotopies up to homotopy over the end points. The Lean definitions
@@ -134,6 +135,8 @@ in `Solution.lean`. There are no others.
 * M. den Besten, *On homotopy exponentials in path categories*, arXiv:2010.14313 (2020). The
   definitions, and the remark after Example 4.9 that no example of an ordinary homotopy exponential
   that is not strong was available, with the suspicion that the two notions differ.
+  That paper credits the definition of strong homotopy exponentials to a suggestion of B. van den
+  Berg.
 * B. van den Berg and I. Moerdijk, *Exact completion of path categories and algebraic set theory,
   Part I*, arXiv:1603.02456 (2018). Path categories and their function spaces.
 * V. Voevodsky's theorem that extensionality implies its strong form in type theory, with a proof

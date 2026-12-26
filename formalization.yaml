@@ -29,6 +29,9 @@ classification:
 sources:
   - title: "On homotopy exponentials in path categories"
     authors: ["Martijn den Besten"]
+    contributors:
+      - name: "Benno van den Berg"
+        role: "suggested the definition of strong homotopy exponentials"
     type: "paper"
     id: "arXiv:2010.14313"
     location: "https://arxiv.org/abs/2010.14313; Definitions 2.1, 2.6, 2.10, 4.4 and 4.5, and the remark after Example 4.9"
@@ -143,8 +146,9 @@ fidelity:
     maps. Here the properties are written out for maps and homotopies, for every test object. The
     groupoids need a choice of path objects, and the functor needs a filler. The strong forms ask for
     some choice with the property, so the negative result excludes every choice; StrongChoices.lean
-    proves that every choice then has the property, for the forms used in the proofs. Binary products are
-    chosen data (Mathlib's CartesianMonoidalCategory). Smallness: the groupoids of the example have
+    proves that every choice then has the property, for the forms used in the proofs. The class PathCategory
+    states the seven axioms of Definition 2.1 as nine properties and assumes chosen finite products
+    (Mathlib's CartesianMonoidalCategory), which the definition only implies. Smallness: the groupoids of the example have
     their objects and arrows in Type.
 
 review:
