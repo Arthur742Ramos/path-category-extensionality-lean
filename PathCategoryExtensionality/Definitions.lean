@@ -1,0 +1,305 @@
+/-
+Copyright (c) 2025 Computational Paths contributors.
+Released under the MIT license as described in the file LICENSE.
+Authors: Arthur Freitas Ramos, David Barros Hulak, Ruy J. G. B. de Queiroz
+-/
+module
+
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
+public import Mathlib.CategoryTheory.MorphismProperty.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+public import Mathlib.CategoryTheory.Groupoid.Discrete
+public import Mathlib.CategoryTheory.SingleObj
+public import Mathlib.GroupTheory.Torsion
+public import Mathlib.Data.Complex.Basic
+
+/-!
+# Path categories, their function spaces, and the groupoids of the example
+
+The definitions that the statements of this development use.  `Challenge.lean` repeats this text, so
+that the statements can be read with Mathlib alone.  They follow
+
+* M. den Besten, *On homotopy exponentials in path categories*, arXiv:2010.14313.
+
+Path categories, due to van den Berg and Moerdijk, are categories with fibrations and weak
+equivalences in which each object has a path object.  They are models of identity types whose
+computation rule is only a path.
+
+Den Besten states Definitions 4.4 and 4.5 with groupoids of maps: the arrows from `f` to `g` are the
+homotopies, up to homotopy over the end points.  Evaluation is a functor between two such groupoids.
+It is essentially surjective for a weak homotopy exponential, also essentially injective for an
+ordinary one, and essentially surjective and full for a strong one.  Here these conditions are
+written out for maps and homotopies, and in the same way for Pi-types.
+
+The groupoids depend on a choice of path objects, and the action of a map on homotopies depends on a
+choice of a filler, both only up to equivalence.  The strong forms ask for *some* choice with the
+property.  So a map that is not strong here is not strong for any choice.  Pullbacks are never
+chosen: a condition about `T ×_J I` is stated for every pullback.
+-/
+
+@[expose] public section
+
+namespace PathCategories
+
+open CategoryTheory MonoidalCategory CartesianMonoidalCategory
+
+universe v u v₁ u₁ v₂ u₂
+
+variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
+
+/-! ## Path categories (den Besten, Definitions 2.1, 2.6 and 2.10) -/
+
+/-- A factorization of the diagonal of `X` by a weak equivalence followed by a fibration, for given
+classes of weak equivalences and fibrations. -/
+structure PathObjectFor (W F : MorphismProperty C) (X : C) where
+  /-- The object of paths. -/
+  obj : C
+  /-- The trivial path. -/
+  r : X ⟶ obj
+  /-- The start of a path. -/
+  s : obj ⟶ X
+  /-- The end of a path. -/
+  t : obj ⟶ X
+  r_s : r ≫ s = 𝟙 X
+  r_t : r ≫ t = 𝟙 X
+  weq : W r
+  fib : F (lift s t)
+
+variable (C) in
+/-- **Path categories**: Definition 2.1 of den Besten, arXiv:2010.14313. -/
+class PathCategory where
+  /-- The fibrations. -/
+  Fib : MorphismProperty C
+  /-- The weak equivalences. -/
+  Weq : MorphismProperty C
+  /-- Fibrations are closed under composition. -/
+  fib_comp {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) : Fib f → Fib g → Fib (f ≫ g)
+  /-- The pullback of a fibration along any map exists. -/
+  exists_pullback {X Y Z : C} (f : X ⟶ Z) (p : Y ⟶ Z) :
+    Fib p → ∃ (P : C) (a : P ⟶ X) (b : P ⟶ Y), IsPullback a b f p
+  /-- The pullback of a fibration is a fibration. -/
+  fib_pullback {P X Y Z : C} {a : P ⟶ X} {b : P ⟶ Y} {f : X ⟶ Z} {p : Y ⟶ Z} :
+    IsPullback a b f p → Fib p → Fib a
+  /-- The pullback of an acyclic fibration is an acyclic fibration. -/
+  acyclic_pullback {P X Y Z : C} {a : P ⟶ X} {b : P ⟶ Y} {f : X ⟶ Z} {p : Y ⟶ Z} :
+    IsPullback a b f p → Fib p → Weq p → Weq a
+  /-- Weak equivalences satisfy 2-out-of-6. -/
+  two_of_six {X Y Z T : C} (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ T) :
+    Weq (f ≫ g) → Weq (g ≫ h) → Weq f ∧ Weq g ∧ Weq h ∧ Weq (f ≫ g ≫ h)
+  /-- Isomorphisms are acyclic fibrations. -/
+  iso {X Y : C} (f : X ⟶ Y) : IsIso f → Fib f ∧ Weq f
+  /-- Every acyclic fibration has a section. -/
+  exists_section {X Y : C} (f : X ⟶ Y) : Fib f → Weq f → ∃ σ : Y ⟶ X, σ ≫ f = 𝟙 Y
+  /-- The map to the terminal object is a fibration. -/
+  fib_terminal (X : C) : Fib (toUnit X)
+  /-- Every object has a path object. -/
+  exists_path (X : C) : Nonempty (PathObjectFor Weq Fib X)
+
+variable [PathCategory C]
+
+/-- The path objects of `X`. -/
+abbrev PathObject (X : C) := PathObjectFor (PathCategory.Weq (C := C)) PathCategory.Fib X
+
+/-- Two maps are homotopic if some path object of `Y` has a map to it with these ends. -/
+def Homotopic {X Y : C} (f g : X ⟶ Y) : Prop :=
+  ∃ (P : PathObject Y) (H : X ⟶ P.obj), H ≫ P.s = f ∧ H ≫ P.t = g
+
+/-- A path object of `Y` over `I`: a factorization of the diagonal of `Y` in the product over
+`I`. -/
+structure FibPathObject {Y I : C} (p : Y ⟶ I) where
+  /-- The object of paths over `I`. -/
+  obj : C
+  /-- The trivial path. -/
+  r : Y ⟶ obj
+  /-- The start of a path. -/
+  s : obj ⟶ Y
+  /-- The end of a path. -/
+  t : obj ⟶ Y
+  r_s : r ≫ s = 𝟙 Y
+  r_t : r ≫ t = 𝟙 Y
+  over : s ≫ p = t ≫ p
+  weq : PathCategory.Weq r
+  fib {Q : C} (a b : Q ⟶ Y) (h : IsPullback a b p p) : PathCategory.Fib (h.lift s t over)
+
+/-- Two maps with the same composite to `I` are homotopic over `I` if some path object over `I` has
+a map to it with these ends. -/
+def FibHomotopic {X Y I : C} (p : Y ⟶ I) (f g : X ⟶ Y) : Prop :=
+  ∃ (P : FibPathObject p) (H : X ⟶ P.obj), H ≫ P.s = f ∧ H ≫ P.t = g
+
+/-- Two maps into the paths of `Y` over `I` are homotopic *over the end points*, that is, over
+`Y ×_I Y`. -/
+def FibPathObject.HomotopicRelEnds {X Y I : C} {p : Y ⟶ I} (P : FibPathObject p)
+    (H K : X ⟶ P.obj) : Prop :=
+  ∃ (Q : C) (a b : Q ⟶ Y) (h : IsPullback a b p p), FibHomotopic (h.lift P.s P.t P.over) H K
+
+/-! ## Homotopy exponentials (den Besten, Definition 4.4) -/
+
+/-- The action of a map `ε` of two arguments on paths: a filler of the square with the trivial paths
+and the end points. -/
+structure PathMap {E X Y : C} (ε : E ⊗ X ⟶ Y) (P : PathObject E) (Q : PathObject X)
+    (O : PathObject Y) where
+  /-- The map on paths. -/
+  map : P.obj ⊗ Q.obj ⟶ O.obj
+  map_s : map ≫ O.s = (P.s ⊗ₘ Q.s) ≫ ε
+  map_t : map ≫ O.t = (P.t ⊗ₘ Q.t) ≫ ε
+  map_r : FibHomotopic (lift O.s O.t) ((P.r ⊗ₘ Q.r) ≫ map) (ε ≫ O.r)
+
+/-- `ε : E × X ⟶ Y` is a *weak homotopy exponential*: for every `T`, each map `T × X ⟶ Y` is
+homotopic to the evaluation of a map `T ⟶ E`. -/
+def IsWeakExponential {E X Y : C} (ε : E ⊗ X ⟶ Y) : Prop :=
+  ∀ (T : C) (h : T ⊗ X ⟶ Y), ∃ f : T ⟶ E, Homotopic ((f ▷ X) ≫ ε) h
+
+/-- `ε : E × X ⟶ Y` is an (ordinary) *homotopy exponential*: it is a weak one, and for every `T`,
+two maps `T ⟶ E` with homotopic evaluations are homotopic. -/
+def IsExponential {E X Y : C} (ε : E ⊗ X ⟶ Y) : Prop :=
+  IsWeakExponential ε ∧ ∀ (T : C) (f g : T ⟶ E),
+    Homotopic ((f ▷ X) ≫ ε) ((g ▷ X) ≫ ε) → Homotopic f g
+
+/-- `ε : E × X ⟶ Y` is a *strong homotopy exponential*: it is a weak one, and for every `T`, each
+homotopy between the evaluations of two maps `f` and `g` is the evaluation of a homotopy between `f`
+and `g`, up to a homotopy over the end points. -/
+def IsStrongExponential {E X Y : C} (ε : E ⊗ X ⟶ Y) : Prop :=
+  IsWeakExponential ε ∧ ∃ (P : PathObject E) (Q : PathObject X) (O : PathObject Y)
+    (M : PathMap ε P Q O), ∀ (T : C) (f g : T ⟶ E) (H : T ⊗ X ⟶ O.obj),
+      H ≫ O.s = (f ▷ X) ≫ ε → H ≫ O.t = (g ▷ X) ≫ ε →
+      ∃ K : T ⟶ P.obj, K ≫ P.s = f ∧ K ≫ P.t = g ∧
+        FibHomotopic (lift O.s O.t) ((K ⊗ₘ Q.r) ≫ M.map) H
+
+/-! ## Homotopy Pi-types (den Besten, Definition 4.5) -/
+
+/-- What a homotopy Pi-type for `f : X ⟶ I` and `g : I ⟶ J` consists of: a fibration `e : E ⟶ J` and
+a map `ε : E ×_J I ⟶ X` over `I`, the evaluation. -/
+structure PiCandidate {X I J : C} (f : X ⟶ I) (g : I ⟶ J) where
+  /-- The object of dependent functions. -/
+  E : C
+  /-- The projection to the base. -/
+  e : E ⟶ J
+  fib : PathCategory.Fib e
+  /-- The pullback `E ×_J I`. -/
+  dom : C
+  /-- The function in a pair of a function and an argument. -/
+  fn : dom ⟶ E
+  /-- The argument in a pair of a function and an argument. -/
+  arg : dom ⟶ I
+  isPullback : IsPullback fn arg e g
+  /-- The evaluation. -/
+  ε : dom ⟶ X
+  over : ε ≫ f = arg
+
+namespace PiCandidate
+
+variable {X I J : C} {f : X ⟶ I} {g : I ⟶ J} (A : PiCandidate f g)
+
+/-- The value of a map `a : T ⟶ E` over `d : T ⟶ J`: the map `T ×_J I ⟶ X` over `I` that sends
+`(t, i)` to `ε (a t, i)`.  Here `Q` is any pullback `T ×_J I`. -/
+noncomputable def value {T Q : C} {d : T ⟶ J} {q₁ : Q ⟶ T} {q₂ : Q ⟶ I}
+    (sq : IsPullback q₁ q₂ d g) (a : T ⟶ A.E) (h : a ≫ A.e = d) : Q ⟶ X :=
+  A.isPullback.lift (q₁ ≫ a) q₂ (by rw [Category.assoc, h, sq.w]) ≫ A.ε
+
+/-- A *weak homotopy Pi-type*: for every `d : T ⟶ J`, each map `T ×_J I ⟶ X` over `I` is homotopic
+over `I` to the value of a map `T ⟶ E` over `J`. -/
+def IsWeak : Prop :=
+  ∀ {T Q : C} {d : T ⟶ J} {q₁ : Q ⟶ T} {q₂ : Q ⟶ I} (sq : IsPullback q₁ q₂ d g) (x : Q ⟶ X),
+    x ≫ f = q₂ → ∃ (a : T ⟶ A.E) (h : a ≫ A.e = d), FibHomotopic f (A.value sq a h) x
+
+/-- An (ordinary) *homotopy Pi-type*: it is a weak one, and for every `d : T ⟶ J`, two maps `T ⟶ E`
+over `J` whose values are homotopic over `I` are homotopic over `J`. -/
+def IsOrdinary : Prop :=
+  A.IsWeak ∧ ∀ {T Q : C} {d : T ⟶ J} {q₁ : Q ⟶ T} {q₂ : Q ⟶ I} (sq : IsPullback q₁ q₂ d g)
+    (a a' : T ⟶ A.E) (h : a ≫ A.e = d) (h' : a' ≫ A.e = d),
+      FibHomotopic f (A.value sq a h) (A.value sq a' h') → FibHomotopic A.e a a'
+
+/-- The action of the evaluation on homotopies: a map `(p, i) ↦ ε (p, i)` from pairs of a path `p`
+in `E` over `J` and an argument `i` to the paths in `X` over `I`.  It is a filler of the square with
+the trivial paths and the end points. -/
+structure PathMap (P : FibPathObject A.e) (O : FibPathObject f) where
+  /-- The pullback of `I` to the paths in `E` over `J`. -/
+  dom : C
+  /-- The path in a pair of a path and an argument. -/
+  path : dom ⟶ P.obj
+  /-- The argument in a pair of a path and an argument. -/
+  arg : dom ⟶ I
+  isPullback : IsPullback path arg (P.s ≫ A.e) g
+  /-- The map on paths. -/
+  map : dom ⟶ O.obj
+  map_s : map ≫ O.s = A.value isPullback P.s rfl
+  map_t : map ≫ O.t = A.value isPullback P.t P.over.symm
+  map_r : O.HomotopicRelEnds (isPullback.lift (A.fn ≫ P.r) A.arg
+    (by rw [Category.assoc, reassoc_of% P.r_s, A.isPullback.w]) ≫ map) (A.ε ≫ O.r)
+
+/-- A *strong homotopy Pi-type*: it is a weak one, and for every `d : T ⟶ J`, each homotopy over `I`
+between the values of two maps `a` and `a'` is the value of a homotopy over `J` between `a` and
+`a'`, up to a homotopy over the end points. -/
+def IsStrong : Prop :=
+  A.IsWeak ∧ ∃ (P : FibPathObject A.e) (O : FibPathObject f) (M : A.PathMap P O),
+    ∀ {T Q : C} {d : T ⟶ J} {q₁ : Q ⟶ T} {q₂ : Q ⟶ I} (sq : IsPullback q₁ q₂ d g)
+      (a a' : T ⟶ A.E) (h : a ≫ A.e = d) (h' : a' ≫ A.e = d) (H : Q ⟶ O.obj),
+      H ≫ O.s = A.value sq a h → H ≫ O.t = A.value sq a' h' →
+      ∃ (K : T ⟶ P.obj) (hK : K ≫ P.s = a), K ≫ P.t = a' ∧
+        O.HomotopicRelEnds (M.isPullback.lift (q₁ ≫ K) q₂
+          (by rw [Category.assoc, reassoc_of% hK, h, sq.w]) ≫ M.map) H
+
+end PiCandidate
+
+variable (C) in
+/-- The path category has an ordinary homotopy Pi-type for every two composable fibrations. -/
+def HasOrdinaryPi : Prop :=
+  ∀ {X I J : C} (f : X ⟶ I) (g : I ⟶ J), PathCategory.Fib f → PathCategory.Fib g →
+    ∃ A : PiCandidate f g, A.IsOrdinary
+
+/-! ## The groupoids of Theorem A -/
+
+/-- A groupoid is *torsion* if every loop in it has finite order. -/
+def Torsion (T : Type u) [Groupoid.{v} T] : Prop :=
+  ∀ (x : T) (f : End x), IsOfFinOrder f
+
+/-- A groupoid is *abelian* if any two loops at the same object commute. -/
+def Abelian (T : Type u) [Groupoid.{v} T] : Prop :=
+  ∀ (x : T) (f g : End x), f * g = g * f
+
+/-- A functor is an *isofibration* if every arrow from the image of `x` is the image of an arrow
+from `x`. -/
+def IsoFib {A : Type u₁} {B : Type u₂} [Groupoid.{v₁} A] [Groupoid.{v₂} B]
+    (F : A ⥤ B) : Prop :=
+  ∀ (x : A) {y : B} (g : F.obj x ⟶ y), ∃ (x' : A) (f : x ⟶ x'),
+    (⟨F.obj x', F.map f⟩ : Σ y, F.obj x ⟶ y) = ⟨y, g⟩
+
+/-- The small groupoids whose loops have finite order and commute at each object. -/
+structure TorsionGroupoid : Type 1 where
+  /-- The underlying type. -/
+  of : Type
+  /-- The groupoid. -/
+  [str : Groupoid.{0} of]
+  /-- Every loop has finite order. -/
+  torsion : Torsion of
+  /-- Loops at the same object commute. -/
+  comm : Abelian of
+
+attribute [instance] TorsionGroupoid.str
+
+namespace TorsionGroupoid
+
+/-- The maps are the functors. -/
+instance : Category TorsionGroupoid where
+  Hom A B := A.of ⥤ B.of
+  id A := 𝟭 A.of
+  comp F G := F ⋙ G
+
+end TorsionGroupoid
+
+/-- The set of natural numbers, as a groupoid with only trivial arrows. -/
+def numbers : TorsionGroupoid where
+  of := Discrete ℕ
+  torsion _ _ := isOfFinOrder_iff_pow_eq_one.2 ⟨1, one_pos, Subsingleton.elim (α := _ ⟶ _) _ _⟩
+  comm _ _ _ := Subsingleton.elim (α := _ ⟶ _) _ _
+
+/-- The group of the complex roots of unity: the units of `ℂ` of finite order. -/
+abbrev Roots : Type := CommGroup.torsion ℂˣ
+
+/-- The groupoid with one object whose loops are the roots of unity. -/
+def loops : TorsionGroupoid where
+  of := SingleObj Roots
+  torsion _ k := Submonoid.isOfFinOrder_coe.1 k.2
+  comm _ f g := mul_comm (G := Roots) f g
+
+end PathCategories

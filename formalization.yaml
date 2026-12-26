@@ -1,0 +1,174 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Extensionality for homotopy function spaces in path categories"
+  description: >-
+    In a path category, a homotopy exponential or homotopy Pi-type is ordinary if functions with
+    homotopic values are homotopic, and strong if every homotopy between the values comes from a
+    homotopy between the functions (den Besten, arXiv:2010.14313). This development compares the two.
+    First, in the path category of small groupoids in which loops at the same object commute and every
+    loop has finite order, any two objects have an ordinary homotopy exponential, but the set of
+    natural numbers and the one-object groupoid of the roots of unity have no strong one. Second, in a
+    path category in which every two composable fibrations have an ordinary homotopy Pi-type, every
+    ordinary homotopy Pi-type and every ordinary homotopy exponential is strong. It follows that the
+    category of groupoids above does not have all ordinary homotopy Pi-types.
+  authors:
+    - "Arthur Freitas Ramos"
+    - "David Barros Hulak"
+    - "Ruy J. G. B. de Queiroz"
+  license: "MIT"
+  responsible_maintainers:
+    - "Arthur Freitas Ramos"
+
+classification:
+  arxiv: ["math.CT", "math.LO"]
+  msc2020: ["18N45", "03B38", "18D15", "68V20"]
+
+sources:
+  - title: "On homotopy exponentials in path categories"
+    authors: ["Martijn den Besten"]
+    type: "paper"
+    id: "arXiv:2010.14313"
+    location: "https://arxiv.org/abs/2010.14313; Definitions 2.1, 2.6, 2.10, 4.4 and 4.5, and the remark after Example 4.9"
+    relationship: "adapts"
+    note: >-
+      The definitions are formalized from this paper. The remark after Example 4.9 says that no example
+      of an ordinary homotopy exponential that is not strong was available, and suspects that the two
+      notions are distinct. The example here is of that kind. It is not taken from the paper. A search
+      of the literature found no earlier example, which does not show that there is none. The
+      theorem on Pi-types is not in the paper either.
+  - title: "Strong functional extensionality from weak"
+    authors: ["Peter LeFanu Lumsdaine"]
+    contributors:
+      - name: "Vladimir Voevodsky"
+        role: "author of the theorem and its proof"
+      - name: "Michael Shulman"
+        role: "cleaned up the proof"
+    type: "web discussion"
+    id: "https://homotopytypetheory.org/2011/12/19/strong-funext-from-weak/"
+    location: "Homotopy Type Theory blog, 19 December 2011"
+    relationship: "adapts"
+    note: >-
+      The corresponding theorem for type theory in which functions compute strictly. The theorem on
+      Pi-types here carries it over to path categories, where evaluation computes only up to homotopy.
+      The proof needs extra steps for that.
+  - title: "Exact completion of path categories and algebraic set theory. Part I: Exact completion of path categories"
+    authors: ["Benno van den Berg", "Ieke Moerdijk"]
+    type: "paper"
+    id: "arXiv:1603.02456"
+    location: "Journal of Pure and Applied Algebra 222 (2018), 3137-3181; section 5"
+    relationship: "background"
+    note: "Path categories, and weak and ordinary homotopy exponentials."
+  - title: "On the strength of dependent products in the type theory of Martin-Löf"
+    authors: ["Richard Garner"]
+    type: "paper"
+    id: "arXiv:0803.4466"
+    location: "Section 5"
+    relationship: "background"
+    note: "The strong form of extensionality, for a type theory without pairs."
+  - title: "The groupoid interpretation of type theory"
+    authors: ["Martin Hofmann", "Thomas Streicher"]
+    type: "paper"
+    location: "Twenty-five years of constructive type theory (Venice, 1995); section 5.3"
+    relationship: "background"
+    note: >-
+      The groupoid model, which the example restricts to groupoids whose loops commute and have finite
+      order.
+
+related_formalizations:
+  - id: "https://github.com/Arthur742Ramos/ComputationalPathsLean"
+    relationship: "builds-on"
+    note: >-
+      By the same authors. The library files are copied from there (pull requests 315, 317 and 319).
+      This repository adds the statements for arbitrary pullbacks and path objects, the proof that they
+      agree with the forms used in the proofs, and the port to Lean's module system.
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+    note: "Categories, groupoids, pullbacks and roots of unity, at v4.37.1."
+
+status:
+  scope: >-
+    comparator.json selects the three theorems of Challenge.lean. All are proved in Solution.lean. The
+    theorem on Pi-types assumes that every two composable fibrations have an ordinary homotopy Pi-type;
+    nothing is claimed for a single Pi-type. The consequences of the theorem together with den Besten's
+    Propositions 5.1 and 5.4 and Corollary 5.5 are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "PathCategories.ordinary_exponentials_not_strong"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "PathCategories.isStrong_of_hasOrdinaryPi"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "PathCategories.isStrongExponential_of_hasOrdinaryPi"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Claude wrote the definitions, statements, proofs and documentation in Lean 4 with Mathlib,
+        directed by Arthur Freitas Ramos, who set the goals and decided what to publish.
+      cost:
+        wall_time: "about one day, in December 2026"
+        spend_usd: "not tracked"
+        hardware: "cloud container"
+      prompting_notes: "n/a"
+  spend_usd: "not tracked"
+  notes: >-
+    The proofs were first written on paper, checked by a separate Claude session, and then formalized.
+    Challenge.lean has three deliberate holes, one for each theorem.
+
+fidelity:
+  divergences: >-
+    Den Besten states the three kinds of function space as properties of a functor between groupoids of
+    maps. Here the properties are written out for maps and homotopies, for every test object. The
+    groupoids need a choice of path objects, and the functor needs a filler. The strong forms ask for
+    some choice with the property, so the negative result excludes every choice. Binary products are
+    chosen data (Mathlib's CartesianMonoidalCategory). Smallness: the groupoids of the example have
+    their objects and arrows in Type.
+
+review:
+  status: "agent-reviewed"
+  reviewers: ["Claude (Anthropic), in sessions separate from the one that wrote the proofs"]
+  notes: >-
+    The separate sessions compared the definitions of the original files with den Besten's paper, and
+    followed the proofs by hand. The restatement for arbitrary pullbacks and path objects in this
+    repository is checked by Lean against those files (PiCandidates.lean), and has had no separate
+    review. No independent human expert has reviewed the mathematics.
+
+alignment:
+  namespace: "PathCategories"
+  statements:
+    - source: "The remark after Example 4.9 of den Besten: ordinary against strong homotopy exponentials"
+      lean: "PathCategories.ordinary_exponentials_not_strong"
+      module: "Challenge.lean"
+      status: "proved"
+      note: >-
+        One path category in which all ordinary homotopy exponentials exist, but not all strong ones,
+        and not all ordinary homotopy Pi-types.
+    - source: "Definition 4.5 of den Besten; the type-theoretic version is Voevodsky's theorem"
+      lean: "PathCategories.isStrong_of_hasOrdinaryPi"
+      module: "Challenge.lean"
+      status: "proved"
+      note: "If all ordinary homotopy Pi-types exist, they are all strong."
+    - source: "Definition 4.4 of den Besten"
+      lean: "PathCategories.isStrongExponential_of_hasOrdinaryPi"
+      module: "Challenge.lean"
+      status: "proved"
+      note: "If all ordinary homotopy Pi-types exist, every ordinary homotopy exponential is strong."
+
+acknowledgements: >-
+  Thanks to the authors and contributors of Lean 4, Mathlib and the Palomar Registry.
