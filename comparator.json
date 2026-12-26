@@ -4,7 +4,8 @@
   "theorem_names": [
     "PathCategories.ordinary_exponentials_not_strong",
     "PathCategories.isStrong_of_hasOrdinaryPi",
-    "PathCategories.isStrongExponential_of_hasOrdinaryPi"
+    "PathCategories.isStrongExponential_of_hasOrdinaryPi",
+    "PathCategories.smallGroupoids_hasOrdinaryPi"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]

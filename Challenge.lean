@@ -9,6 +9,7 @@ public import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
 public import Mathlib.CategoryTheory.MorphismProperty.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 public import Mathlib.CategoryTheory.Groupoid.Discrete
+public import Mathlib.CategoryTheory.Groupoid.Grpd.Basic
 public import Mathlib.CategoryTheory.SingleObj
 public import Mathlib.GroupTheory.Torsion
 public import Mathlib.Data.Complex.Basic
@@ -24,7 +25,7 @@ those of
 * M. den Besten, *On homotopy exponentials in path categories*, arXiv:2010.14313, Definitions 2.1,
   4.4 and 4.5.  Path categories are due to B. van den Berg and I. Moerdijk, arXiv:1603.02456.
 
-The answer has two parts.
+The answer has two parts, and there is an example for the second.
 
 * `ordinary_exponentials_not_strong` (Theorem A and Corollary C): not if this is only known for
   function spaces between two objects, even if every two objects have one.  After Example 4.9 den
@@ -33,6 +34,8 @@ The answer has two parts.
 * `isStrong_of_hasOrdinaryPi` and `isStrongExponential_of_hasOrdinaryPi` (Theorem B): yes, if *all*
   ordinary homotopy Pi-types exist.  Nothing is claimed for a single Pi-type.  When functions
   compute strictly this is a theorem of Voevodsky in type theory, written up by Lumsdaine in 2011.
+* `smallGroupoids_hasOrdinaryPi`: the path category of small groupoids satisfies the hypothesis of
+  Theorem B.  It is the groupoid model of Hofmann and Streicher.
 
 ## How the definitions match den Besten's
 
@@ -47,7 +50,7 @@ The answer has two parts.
   that "not strong" excludes every choice.  Pullbacks are not chosen: a condition about `T ×_J I` is
   stated for every pullback.
 
-The three theorem bodies marked `sorry` are the only omissions; `Solution.lean` proves them.
+The four theorem bodies marked `sorry` are the only omissions; `Solution.lean` proves them.
 -/
 
 @[expose] public section
@@ -349,6 +352,16 @@ strong. -/
 theorem isStrongExponential_of_hasOrdinaryPi {C : Type u} [Category.{v} C]
     [CartesianMonoidalCategory C] [PathCategory C] (hC : HasOrdinaryPi C) {E X Y : C}
     (ε : E ⊗ X ⟶ Y) (hε : IsExponential ε) : IsStrongExponential ε := by
+  sorry
+
+/-- **An example for Theorem B.**  The small groupoids form a path category, whose fibrations are
+the isofibrations and whose weak equivalences are the equivalences of groupoids, in which every two
+composable fibrations have an ordinary homotopy Pi-type. -/
+theorem smallGroupoids_hasOrdinaryPi :
+    ∃ (_ : CartesianMonoidalCategory Grpd.{u, u}) (_ : PathCategory Grpd.{u, u}),
+      (∀ {A B : Grpd.{u, u}} (F : A ⟶ B), PathCategory.Fib F ↔ IsoFib F) ∧
+      (∀ {A B : Grpd.{u, u}} (F : A ⟶ B), PathCategory.Weq F ↔ Functor.IsEquivalence F) ∧
+      HasOrdinaryPi Grpd.{u, u} := by
   sorry
 
 end PathCategories

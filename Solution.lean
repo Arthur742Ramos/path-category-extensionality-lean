@@ -61,4 +61,15 @@ theorem isStrongExponential_of_hasOrdinaryPi {C : Type u} [Category.{v} C]
     (ε : E ⊗ X ⟶ Y) (hε : IsExponential ε) : IsStrongExponential ε :=
   hε.isStrongExponential hC.hasPi
 
+/-- **An example for Theorem B.**  The small groupoids form a path category, whose fibrations are
+the isofibrations and whose weak equivalences are the equivalences of groupoids, in which every two
+composable fibrations have an ordinary homotopy Pi-type. -/
+theorem smallGroupoids_hasOrdinaryPi :
+    ∃ (_ : CartesianMonoidalCategory Grpd.{u, u}) (_ : PathCategory Grpd.{u, u}),
+      (∀ {A B : Grpd.{u, u}} (F : A ⟶ B), PathCategory.Fib F ↔ IsoFib F) ∧
+      (∀ {A B : Grpd.{u, u}} (F : A ⟶ B), PathCategory.Weq F ↔ Functor.IsEquivalence F) ∧
+      HasOrdinaryPi Grpd.{u, u} :=
+  ⟨inferInstance, inferInstance, fun _ => Iff.rfl, fun _ => Iff.rfl,
+    SmallGroupoid.hasPi.hasOrdinaryPi⟩
+
 end PathCategories

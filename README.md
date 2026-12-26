@@ -28,7 +28,7 @@ category (Definition 4.4), and in the same way three kinds of Pi-type (Definitio
 
 ## The results
 
-[`Challenge.lean`](Challenge.lean) states three theorems with all their definitions, and imports
+[`Challenge.lean`](Challenge.lean) states four theorems with all their definitions, and imports
 nothing but Mathlib. [`Solution.lean`](Solution.lean) proves them from the library.
 
 **Theorem A and Corollary C** (`PathCategories.ordinary_exponentials_not_strong`). Take the small
@@ -39,10 +39,18 @@ category, with isofibrations as fibrations and equivalences as weak equivalences
 * the set of natural numbers and the one-object groupoid of the roots of unity have no strong one;
 * some two composable fibrations have no ordinary homotopy Pi-type.
 
+`MissingPi.lean` names a missing Pi-type, with a direct proof (`PathCategories.not_isPi_pathsFrom`):
+the product of the constant family with value the groupoid of the roots of unity, over the paths in
+that groupoid that start at its object.
+
 **Theorem B** (`PathCategories.isStrong_of_hasOrdinaryPi` and
 `PathCategories.isStrongExponential_of_hasOrdinaryPi`). Let C be a path category in which every two
 composable fibrations have an ordinary homotopy Pi-type. Then every ordinary homotopy Pi-type in C is
 strong, and so is every ordinary homotopy exponential.
+
+**An example for Theorem B** (`PathCategories.smallGroupoids_hasOrdinaryPi`). The path category of all
+small groupoids, which is the groupoid model of Hofmann and Streicher, has an ordinary homotopy
+Pi-type for every two composable fibrations.
 
 ### What is not claimed
 
@@ -64,8 +72,10 @@ strong, and so is every ordinary homotopy exponential.
   arrows of these groupoids are homotopies up to homotopy over the end points. The Lean definitions
   write the conditions out for maps and homotopies.
 * The groupoids need a choice of path objects, and the action of evaluation on homotopies needs a
-  filler. Both are unique up to equivalence. The strong forms ask for *some* choice that works, so
-  "not strong" excludes every choice.
+  filler. The strong forms ask for *some* choice that works, so "not strong" excludes every choice.
+  `StrongChoices.lean` proves that if one choice works then every choice does
+  (`PathCategories.isStrongExponential_iff`, and `PathCategories.isStrongPi_iff` for Pi-types over
+  chosen pullbacks).
 * Pullbacks are not chosen. A condition about `T ×_J I` is stated for every pullback.
 
 ## How the proofs go
@@ -86,7 +96,9 @@ loop h(z).
 3. Apply the function to z twice. The loop of step 2 becomes one loop of f, and its value at z is
    h(z), because homotopies are natural.
 
-**Corollary C** follows from the two.
+**Corollary C** follows from the two. The direct proof takes two sections of the supposed Pi-type
+whose values are isomorphic. The isomorphism between them gives a loop of finite order m, and then
+every root of unity has an order that divides m.
 
 ## Files
 
@@ -98,8 +110,11 @@ loop h(z).
 | `PiLoopAt.lean`, `PiLoops.lean`, `PiConstantLoop.lean`, `OrdinaryPiStrong.lean` | the steps of Theorem B |
 | `PiCandidates.lean` | the definitions without choices agree with those of `HomotopyPi.lean` |
 | `PiExponentials.lean` | exponentials as Pi-types, and Corollary C |
+| `StrongChoices.lean` | being strong does not depend on the path objects |
+| `SmallGroupoids.lean` | the path category of small groupoids and its Pi-types |
 | `TorsionGroupoids.lean`, `TorsionHomotopies.lean` | the path category of Theorem A |
 | `WeakExponential.lean`, `AllExponentials.lean` | the function spaces of Theorem A |
+| `MissingPi.lean` | a named Pi-type that the path category of Theorem A lacks |
 
 ## Building and checking
 
@@ -111,7 +126,7 @@ python3 scripts/check_submission.py     # statements, definitions and metadata a
 scripts/verify-comparator.sh    # Solution proves Challenge; needs Linux and bubblewrap
 ```
 
-Lean and Mathlib are pinned to v4.37.1. The three `sorry`s in `Challenge.lean` stand for the proofs
+Lean and Mathlib are pinned to v4.37.1. The four `sorry`s in `Challenge.lean` stand for the proofs
 in `Solution.lean`. There are no others.
 
 ## Sources and credit
@@ -132,7 +147,7 @@ in `Solution.lean`. There are no others.
 
 The Lean files were first written in
 [ComputationalPathsLean](https://github.com/Arthur742Ramos/ComputationalPathsLean) (pull requests
-315, 317 and 319) and are copied from there. This repository adds the statements in terms of
+315, 317, 319 and 322) and are copied from there. This repository adds the statements in terms of
 arbitrary pullbacks and path objects, and the port to Lean's module system.
 
 ## Authors, use of AI, and licence
@@ -140,8 +155,10 @@ arbitrary pullbacks and path objects, and the port to Lean's module system.
 Arthur Freitas Ramos, David Barros Hulak and Ruy J. G. B. de Queiroz.
 
 The definitions, proofs and documentation were written by Claude (Anthropic) working in Claude Code
-under the direction of Arthur Freitas Ramos. Separate Claude sessions compared the statements with
-den Besten's definitions and followed the proofs by hand. No independent human expert has reviewed the
+under the direction of Arthur Freitas Ramos. Separate Claude sessions compared the original forms
+of Theorems A and B with den Besten's definitions and followed the proofs by hand. The statements in
+terms of arbitrary pullbacks, `SmallGroupoids.lean`, `MissingPi.lean` and `StrongChoices.lean` have
+only been checked by Lean. No independent human expert has reviewed the
 mathematics yet.
 
 MIT licence, see [LICENSE](LICENSE). To cite this work, see [CITATION.cff](CITATION.cff).

@@ -13,6 +13,7 @@ project:
     path category in which every two composable fibrations have an ordinary homotopy Pi-type, every
     ordinary homotopy Pi-type and every ordinary homotopy exponential is strong. It follows that the
     category of groupoids above does not have all ordinary homotopy Pi-types.
+    The path category of all small groupoids has them.
   authors:
     - "Arthur Freitas Ramos"
     - "David Barros Hulak"
@@ -80,7 +81,7 @@ related_formalizations:
   - id: "https://github.com/Arthur742Ramos/ComputationalPathsLean"
     relationship: "builds-on"
     note: >-
-      By the same authors. The library files are copied from there (pull requests 315, 317 and 319).
+      By the same authors. The library files are copied from there (pull requests 315, 317, 319 and 322).
       This repository adds the statements for arbitrary pullbacks and path objects, the proof that they
       agree with the forms used in the proofs, and the port to Lean's module system.
   - id: "https://github.com/leanprover-community/mathlib4"
@@ -89,7 +90,7 @@ related_formalizations:
 
 status:
   scope: >-
-    comparator.json selects the three theorems of Challenge.lean. All are proved in Solution.lean. The
+    comparator.json selects the four theorems of Challenge.lean. All are proved in Solution.lean. The
     theorem on Pi-types assumes that every two composable fibrations have an ordinary homotopy Pi-type;
     nothing is claimed for a single Pi-type. The consequences of the theorem together with den Besten's
     Propositions 5.1 and 5.4 and Corollary 5.5 are not formalized.
@@ -112,6 +113,11 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
+    - declaration: "PathCategories.smallGroupoids_hasOrdinaryPi"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
 
 automation:
   methods:
@@ -129,14 +135,15 @@ automation:
   spend_usd: "not tracked"
   notes: >-
     The proofs were first written on paper, checked by a separate Claude session, and then formalized.
-    Challenge.lean has three deliberate holes, one for each theorem.
+    Challenge.lean has four deliberate holes, one for each theorem.
 
 fidelity:
   divergences: >-
     Den Besten states the three kinds of function space as properties of a functor between groupoids of
     maps. Here the properties are written out for maps and homotopies, for every test object. The
     groupoids need a choice of path objects, and the functor needs a filler. The strong forms ask for
-    some choice with the property, so the negative result excludes every choice. Binary products are
+    some choice with the property, so the negative result excludes every choice; StrongChoices.lean
+    proves that every choice then has the property, for the forms used in the proofs. Binary products are
     chosen data (Mathlib's CartesianMonoidalCategory). Smallness: the groupoids of the example have
     their objects and arrows in Type.
 
@@ -146,8 +153,8 @@ review:
   notes: >-
     The separate sessions compared the definitions of the original files with den Besten's paper, and
     followed the proofs by hand. The restatement for arbitrary pullbacks and path objects in this
-    repository is checked by Lean against those files (PiCandidates.lean), and has had no separate
-    review. No independent human expert has reviewed the mathematics.
+    repository is checked by Lean against those files (PiCandidates.lean). It has had no separate
+    review, nor have SmallGroupoids.lean, MissingPi.lean and StrongChoices.lean. No independent human expert has reviewed the mathematics.
 
 alignment:
   namespace: "PathCategories"
@@ -169,6 +176,11 @@ alignment:
       module: "Challenge.lean"
       status: "proved"
       note: "If all ordinary homotopy Pi-types exist, every ordinary homotopy exponential is strong."
+    - source: "Hofmann and Streicher, the groupoid model of type theory"
+      lean: "PathCategories.smallGroupoids_hasOrdinaryPi"
+      module: "Challenge.lean"
+      status: "proved"
+      note: "The path category of small groupoids satisfies the hypothesis of the theorem on Pi-types."
 
 acknowledgements: >-
   Thanks to the authors and contributors of Lean 4, Mathlib and the Palomar Registry.

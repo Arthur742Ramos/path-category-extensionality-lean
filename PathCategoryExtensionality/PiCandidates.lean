@@ -16,6 +16,7 @@ objects, for a `PiCandidate`.  The proofs use the forms `IsPi` and `IsStrongPi` 
 homotopy over the end points (`Cell`).  This file connects the two.
 
 * `PiCandidate.IsOrdinary.isPi`: an ordinary candidate gives an `IsPi`.
+* `HasOrdinaryPi.hasPi` and `HasPi.hasOrdinaryPi`: having all of them is the same in both forms.
 * `PiCandidate.isStrong_of_isStrongPi`: an `IsStrongPi` gives a strong candidate.  The map on paths
   is a representative of the value of the generic path (`Cell.gen`).
 * `PiCandidate.IsOrdinary.isStrong`: so in a path category with all ordinary homotopy Pi-types,
@@ -62,7 +63,7 @@ theorem cellAt_refl (b : W ⟶ E) (i : W ⟶ I) (w w' : b ≫ e = i ≫ g) {y : 
   rw [cellAt, ← Cell.eq_pull (d := Cell.refl _ _) _ _ _ _ (Cell.push_refl _ _ _ _), Cell.push_refl]
 
 /-- The value of a homotopy, restricted along a map. -/
-theorem res_valueCell {d : T ⟶ J} {a a' : T ⟶ E} (h : a ≫ e = d) (h' : a' ≫ e = d)
+theorem res_valueCell_at {d : T ⟶ J} {a a' : T ⟶ E} (h : a ≫ e = d) (h' : a' ≫ e = d)
     (c : Cell e a a') (τ : W ⟶ Fp d g) {b b' : W ⟶ E} (n : (τ ≫ Fp.fst d g) ≫ a = b)
     (n' : (τ ≫ Fp.fst d g) ≫ a' = b') {i : W ⟶ I} (hi : τ ≫ Fp.snd d g = i) (w w') {y y' : W ⟶ X}
     (l : τ ≫ valueAt ε d a h = y) (l' : τ ≫ valueAt ε d a' h' = y') (m m') :
@@ -166,7 +167,7 @@ theorem isStrong_of_isStrongPi (hw : A.IsWeak) (hA : IsStrongPi A.e g f A.eval) 
           rw [← hl _ e' (by rw [Category.assoc _ b, hb, hw]), valueAt, ← Category.assoc]
           congr 1
           exact Fp.ext (by simp [j]) (by simp [j])
-        have key := res_valueCell A.eval_over (d := Pa.s A.e ≫ A.e) rfl (Pa.s_p A.e).symm
+        have key := res_valueCell_at A.eval_over (d := Pa.s A.e ≫ A.e) rfl (Pa.s_p A.e).symm
           (Cell.gen A.e) j (b := A.fn) (b' := A.fn) (by simp [j]) (by simp [j]) (i := A.arg)
           (by simp [j]) A.isPullback.w A.isPullback.w (k _ rfl (Pa.r_s _))
           (k _ (Pa.s_p A.e).symm (Pa.r_t _)) (hl _ rfl _) (hl _ rfl _)
@@ -205,12 +206,12 @@ theorem isStrong_of_isStrongPi (hw : A.IsWeak) (hA : IsStrongPi A.e g f A.eval) 
     congr 1
     exact Fp.ext (by simp [j]) (by simp [j])
   -- the value of `K`, computed from the generic path
-  have key := res_valueCell A.eval_over (d := Pa.s A.e ≫ A.e) rfl (Pa.s_p A.e).symm
+  have key := res_valueCell_at A.eval_over (d := Pa.s A.e ≫ A.e) rfl (Pa.s_p A.e).symm
     (Cell.gen A.e) j (b := q₁ ≫ a) (b' := q₁ ≫ a') (by simp [j, hK]) (by simp [j, hK'])
     (i := q₂) (by simp [j]) w w' (l _ rfl a h hK) (l _ (Pa.s_p A.e).symm a' h' hK')
     (n a h w) (n a' h' w')
   -- the value of `K`, computed from `H`
-  have key' := res_valueCell A.eval_over h h' (Cell.mk K hK hK') τ (b := q₁ ≫ a) (b' := q₁ ≫ a')
+  have key' := res_valueCell_at A.eval_over h h' (Cell.mk K hK hK') τ (b := q₁ ≫ a) (b' := q₁ ≫ a')
     (by simp [τ]) (by simp [τ]) (i := q₂) (by simp [τ]) w w' (A.lift_valueAt sq a h)
     (A.lift_valueAt sq a' h') (n a h w) (n a' h' w')
   rw [hk, Cell.res_mk, Cell.mk_eq_res K, Cell.res_res,
@@ -226,6 +227,32 @@ theorem _root_.PathCategories.HasOrdinaryPi.hasPi (hC : HasOrdinaryPi C) : HasPi
   intro X I J f g _ _
   obtain ⟨A, hA⟩ := hC f g IsFib.out IsFib.out
   exact ⟨A.E, A.e, inferInstance, A.eval, hA.isPi⟩
+
+/-- And conversely. -/
+theorem _root_.PathCategories.HasPi.hasOrdinaryPi (hC : HasPi C) : HasOrdinaryPi C := by
+  intro X I J f g hf hg
+  have : IsFib f := ⟨hf⟩
+  have : IsFib g := ⟨hg⟩
+  obtain ⟨E, e, _, ε, hε⟩ := hC f g
+  let A : PiCandidate f g :=
+    { E := E, e := e, fib := IsFib.out, dom := Fp e g, fn := Fp.fst e g, arg := Fp.snd e g
+      isPullback := Fp.isPullback e g, ε := ε, over := hε.over }
+  have eval_eq : A.eval = ε := by
+    refine (congrArg (· ≫ ε) (?_ : _ = 𝟙 (Fp e g))).trans (Category.id_comp ε)
+    exact Fp.ext (A.isPullback.lift_fst _ _ _ |>.trans (Category.id_comp _).symm)
+      (A.isPullback.lift_snd _ _ _ |>.trans (Category.id_comp _).symm)
+  have hA : IsPi A.e g f A.eval := by rw [eval_eq]; exact hε
+  refine ⟨A, fun {T Q d q₁ q₂} sq x hx => ?_, fun {T Q d q₁ q₂} sq a a' h h' k => ?_⟩
+  · let σ : Fp d g ⟶ Q := sq.lift (Fp.fst d g) (Fp.snd d g) (Fp.w _ _)
+    let τ : Q ⟶ Fp d g := Fp.lift q₁ q₂ sq.w
+    have τσ : τ ≫ σ = 𝟙 _ := sq.hom_ext (by simp [τ, σ]) (by simp [τ, σ])
+    obtain ⟨a, h, k⟩ := hA.exists_lam d (σ ≫ x) (by rw [Category.assoc, hx]; simp [σ])
+    refine ⟨a, h, fibHomotopic_iff_ho.2 ?_⟩
+    have := k.pre τ
+    rwa [A.lift_valueAt sq a h, reassoc_of% τσ] at this
+  · refine fibHomotopic_iff_ho.2 (hA.ext d a a' h h' ?_)
+    have := (fibHomotopic_iff_ho.1 k).pre (sq.lift (Fp.fst d g) (Fp.snd d g) (Fp.w _ _))
+    rwa [A.lift_value sq a h, A.lift_value sq a' h'] at this
 
 /-- **If a path category has all ordinary homotopy Pi-types, they are all strong.** -/
 theorem IsOrdinary.isStrong (hC : HasOrdinaryPi C) (hA : A.IsOrdinary) : A.IsStrong :=
