@@ -12,8 +12,8 @@ on where the function spaces are given.
 | An ordinary function space for any two objects of each slice of C | Always | B, part 1 |
 
 So the function spaces of C are not enough, and those of all its slices are. The second result has a
-version for dependent functions (Theorem B, part 2). If all dependent function spaces are given, two
-more things follow: evaluation is an equivalence of groupoids (Corollary E), and a construction of
+version for dependent functions (Theorem B, part 2). The two assumptions are equivalent: the function
+spaces of all slices already give all dependent ones (Theorem B, part 3). Two more things follow: evaluation is an equivalence of groupoids (Corollary E), and a construction of
 function spaces by van den Berg and Moerdijk works (Corollary D).
 
 ## The setting
@@ -33,7 +33,7 @@ category (Definition 4.4), and in the same way three kinds of Pi-type (Definitio
 
 ## The results
 
-[`Challenge.lean`](Challenge.lean) states seven theorems with all their definitions, and imports
+[`Challenge.lean`](Challenge.lean) states nine theorems with all their definitions, and imports
 nothing but Mathlib. [`Solution.lean`](Solution.lean) proves them from the library.
 
 **Theorem A and Corollary C** (`PathCategories.ordinary_exponentials_not_strong`). Take the small
@@ -58,9 +58,16 @@ of C.
 
 **Theorem B, part 2** (`PathCategories.isStrong_of_hasOrdinaryPi`). Let C be a path category in which
 every two composable fibrations have an ordinary homotopy Pi-type. Then every ordinary homotopy
-Pi-type in C is strong. The hypothesis of part 2 implies that of part 1
-(`PathCategories.HasOrdinaryPi.hasOrdinarySliceExponentials`). Whether the converse holds is open
-here.
+Pi-type in C is strong.
+
+**Theorem B, part 3** (`PathCategories.hasOrdinaryPi_iff_sliceExponentials` and
+`PathCategories.exists_isOrdinary_of_two_exponentials`). The hypotheses of parts 1 and 2 are
+equivalent. More precisely, let B → A → J be fibrations. If the ordinary homotopy exponentials B^A and
+A^A exist in the slice over J, then B has an ordinary homotopy Pi-type along A → J. That Pi-types give
+exponentials in the slices is Proposition 5.4 of van den Berg and Moerdijk. The construction in the
+other direction is familiar in settings with a strict or fully coherent universal property (see the
+sources below). Here the universal property is about homotopy classes of maps, so a chosen path may
+have the wrong value and has to be corrected.
 
 **Corollary D** (`PathCategories.isStrongExponential_of_fibration`). Let C be as in Theorem B, part 2.
 Let Y^X be an ordinary homotopy exponential and p: Z → Y a fibration. Pull p back along the
@@ -81,14 +88,12 @@ Pi-type for every two composable fibrations.
 
 ### What is not claimed
 
-* Theorem B assumes *all* function spaces over all objects, or *all* Pi-types. It says nothing about a
-  path category that has only some of them. Theorem A shows that the function spaces over the terminal
+* Parts 1 and 2 of Theorem B assume *all* function spaces over all objects, or *all* Pi-types. They
+  say nothing about a path category that has only some of them. Part 3 needs two exponentials for each
+  Pi-type, but says only that the Pi-type is ordinary. Theorem A shows that the function spaces over the terminal
   object are not enough.
-* Corollaries D and E assume all ordinary homotopy Pi-types, not only the function spaces of the
-  slices.
-* Part 1 of Theorem B does not give dependent function types. It says that every homotopy between the
-  values comes from a homotopy between the functions. Whether that homotopy is determined by its
-  values, up to homotopy, is not settled here.
+* Corollaries D and E assume all ordinary homotopy Pi-types. By part 3 of Theorem B, the function
+  spaces of all slices are enough.
 * Theorem B carries a theorem of Voevodsky about type theory over to path categories, where functions
   compute only up to a homotopy.
 * Theorem A gives an example of the kind that den Besten was unable to provide. That the two notions
@@ -142,6 +147,11 @@ loop h(z).
 3. Apply the function to z twice. The loop of step 2 becomes one loop of f, and its value at z is
    h(z), because homotopies are natural.
 
+**Theorem B, part 3.** Composition with p: B → A gives a map B^A → A^A. The Pi-type is its fibre over the
+identity of A. To see that this fibre is an ordinary Pi-type, a homotopy in B^A between two of its
+points has to be moved into the fibre. Its image in A^A is a loop. Composition with a section of p
+gives a map A^A → B^A, and the loop is lifted along it. The proof does not use parts 1 and 2.
+
 **Corollary D.** A function into Z is a function into Y with a section of Z over its values. A homotopy
 between functions into Z has an image in Y. The function space Y^X is strong, so this image comes from
 a homotopy in Y^X. After moving along it, what is left is a homotopy over Y, and the Pi-type handles
@@ -169,6 +179,7 @@ every root of unity has an order that divides m.
 | `PiComposites.lean` | Pi-types of composite families, and Corollary D |
 | `PiFaithful.lean` | homotopies with equal values are equal, and Corollary E |
 | `ExponentialCorollaries.lean` | Corollaries D and E for any pullbacks and path objects |
+| `OrdinarySections.lean` | Pi-types from two exponentials, and Theorem B, part 3 |
 | `PiCandidates.lean` | the definitions without choices agree with those of `HomotopyPi.lean` |
 | `PiExponentials.lean` | exponentials as Pi-types, and Corollary C |
 | `StrongChoices.lean` | being strong does not depend on the path objects |
@@ -187,7 +198,7 @@ python3 scripts/check_submission.py     # statements, definitions and metadata a
 scripts/verify-comparator.sh    # Solution proves Challenge; needs Linux and bubblewrap
 ```
 
-Lean and Mathlib are pinned to v4.37.1. The seven `sorry`s in `Challenge.lean` stand for the proofs
+Lean and Mathlib are pinned to v4.37.1. The nine `sorry`s in `Challenge.lean` stand for the proofs
 in `Solution.lean`. There are no others.
 
 ## Sources and credit
@@ -204,12 +215,17 @@ in `Solution.lean`. There are no others.
   cleaned up by M. Shulman and written up by P. LeFanu Lumsdaine in
   [*Strong functional extensionality from weak*](https://homotopytypetheory.org/2011/12/19/strong-funext-from-weak/)
   (2011). It is the model for Theorem B. Functions compute strictly there.
+* For the construction in part 3 of Theorem B: the formula for dependent products in a locally cartesian
+  closed category; E. M. Cherradi, arXiv:2509.03371, Lemma 3.2, for tribes; J. Lurie, *Kerodon*,
+  [Proposition 7.7.3.19](https://kerodon.net/tag/05V1), for ∞-categories. That homotopic sections of a
+  fibration are homotopic as sections is Proposition 5.7 in M. Crabb and I. James, *Fibrewise Homotopy
+  Theory* (1998), for spaces.
 * R. Garner, *On the strength of dependent products in the type theory of Martin-Löf*,
   arXiv:0803.4466. The strong form of extensionality, for a type theory without pairs.
 * M. Hofmann and T. Streicher, *The groupoid interpretation of type theory* (1996). The groupoid
   model that Theorem A restricts, and two axioms for extensionality (section 5.3).
 
-The Lean files were first written in
+Except for `OrdinarySections.lean`, the Lean files were first written in
 [ComputationalPathsLean](https://github.com/Arthur742Ramos/ComputationalPathsLean) (pull requests
 315, 317, 319, 322, 323 and 324) and are copied from there under its MIT licence, with its
 copyright notice. That repository has its own list of authors. This repository adds the statements in
@@ -220,10 +236,13 @@ terms of arbitrary pullbacks and path objects, and the port to Lean's module sys
 Arthur Freitas Ramos, Ruy J. G. B. de Queiroz and Anjolina Grisi de Oliveira.
 
 The definitions, proofs and documentation were written by Claude (Anthropic) working in Claude Code
-under the direction of Arthur Freitas Ramos. Separate Claude sessions compared the original forms
+under the direction of Arthur Freitas Ramos. The exception is part 3 of Theorem B: its proof and
+`OrdinarySections.lean` were developed with OpenAI's Codex, used through ChatGPT, on 26 December 2026.
+Claude adapted that file to this repository, and a separate Claude session followed the written proof
+by hand. Separate Claude sessions compared the original forms
 of Theorem A and of part 2 of Theorem B with den Besten's definitions and followed the proofs by hand. The statements in
 terms of arbitrary pullbacks, `SmallGroupoids.lean`, `MissingPi.lean`, `StrongChoices.lean` and the
-Lean proof of part 1 of Theorem B and of Corollaries D and E have only been checked by Lean. No independent human expert has reviewed the
-mathematics yet.
+Lean proof of parts 1 and 3 of Theorem B and of Corollaries D and E have only been checked by Lean.
+No independent human expert has reviewed the mathematics yet.
 
 MIT licence, see [LICENSE](LICENSE). To cite this work, see [CITATION.cff](CITATION.cff).

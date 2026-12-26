@@ -27,8 +27,8 @@ Pi-types of families that are not constant are not needed.
 The proof has the three steps of `OrdinaryPiStrong.lean`.  Only the first one uses other Pi-types,
 and `ExponentialLoopAt.lean` replaces it.
 
-`HasPi C` implies `HasSliceExponentials C` (`HasPi.hasSliceExponentials`).  We don't know whether
-the converse holds.
+`HasPi C` and `HasSliceExponentials C` are equivalent (`OrdinarySections.lean`).  The results here
+don't use that.
 -/
 
 @[expose] public section

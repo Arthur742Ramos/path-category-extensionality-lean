@@ -74,10 +74,29 @@ theorem isStrong_of_hasOrdinaryPi {C : Type u} [Category.{v} C] [CartesianMonoid
   haveI : IsFib g := ⟨hg⟩
   hA.isStrong hC
 
+/-- **Theorem B, part 3.**  A path category has all ordinary homotopy exponentials in its slices
+exactly if it has all ordinary homotopy Pi-types. -/
+theorem hasOrdinaryPi_iff_sliceExponentials {C : Type u} [Category.{v} C]
+    [CartesianMonoidalCategory C] [PathCategory C] :
+    HasOrdinarySliceExponentials C ↔ HasOrdinaryPi C :=
+  ordinarySlices_iff_ordinaryPi
+
+/-- **Theorem B, part 3, for two exponentials.**  Let `p : B ⟶ A` and `g : A ⟶ J` be fibrations, `P`
+a pullback `A ×_J B` and `P'` a pullback `A ×_J A`.  If `B` and `A` have ordinary homotopy
+exponentials `B^A` and `A^A` in the slice over `J`, then `p` has an ordinary homotopy Pi-type
+along `g`. -/
+theorem exists_isOrdinary_of_two_exponentials {C : Type u} [Category.{v} C]
+    [CartesianMonoidalCategory C] [PathCategory C] {A B J P P' : C} {p : B ⟶ A} {g : A ⟶ J}
+    (hp : PathCategory.Fib p) (hg : PathCategory.Fib g) {a : P ⟶ A} {b : P ⟶ B}
+    (sq : IsPullback a b g (p ≫ g)) {a' b' : P' ⟶ A} (sq' : IsPullback a' b' g g)
+    (S : PiCandidate a g) (hS : S.IsOrdinary) (S' : PiCandidate a' g) (hS' : S'.IsOrdinary) :
+    ∃ D : PiCandidate p g, D.IsOrdinary :=
+  exists_isOrdinary_of_two hp hg sq sq' S hS S' hS'
+
 /-- **Corollary D.**  Let `C` be a path category in which every two composable fibrations have an
 ordinary homotopy Pi-type.  Let `ε : E ⊗ X ⟶ Y` be an ordinary homotopy exponential and `p : Z ⟶ Y`
-a fibration.  Pull `p` back along `ε` to `a : P ⟶ E ⊗ X`, and let `A` be an ordinary homotopy Pi-type
-of `a` along the projection `E ⊗ X ⟶ E`.  Then `A.E` is a strong homotopy exponential of `X` and
+a fibration.  Pull `p` back along `ε` to `a : P ⟶ E ⊗ X`, and let `A` be an ordinary homotopy
+Pi-type of `a` along the projection `E ⊗ X ⟶ E`.  Then `A.E` is a strong homotopy exponential of `X` and
 `Z`.  Its evaluation sends `(c, x)` to the second component of the value of `c` at `(A.e c, x)`. -/
 theorem isStrongExponential_of_fibration {C : Type u} [Category.{v} C]
     [CartesianMonoidalCategory C] [PathCategory C] (hC : HasOrdinaryPi C) {E X Y Z P : C}

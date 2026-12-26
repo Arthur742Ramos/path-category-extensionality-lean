@@ -16,7 +16,9 @@ project:
     dependent functions: if every two composable fibrations have an ordinary homotopy Pi-type, then
     every ordinary homotopy Pi-type is strong. It follows that the category of groupoids above lacks
     an ordinary homotopy exponential in some slice, and an ordinary homotopy Pi-type. The path category
-    of all small groupoids has all ordinary homotopy Pi-types. If a path category has all of them, two
+    of all small groupoids has all ordinary homotopy Pi-types. The two assumptions are equivalent: for
+    fibrations B to A to J, ordinary homotopy exponentials of A and B, and of A and A, over J give an
+    ordinary homotopy Pi-type of B along the map from A to J. If a path category has all of them, two
     more results hold. Evaluation is an equivalence between groupoids of maps, for every ordinary
     homotopy exponential. And van den Berg and Moerdijk's construction of an exponential from a
     fibration and an exponential gives a strong homotopy exponential.
@@ -77,6 +79,14 @@ sources:
     note: >-
       Path categories, and weak and ordinary homotopy exponentials. Proposition 5.5 gives the
       construction of an exponential from a fibration, and leaves the verification to the reader.
+  - title: "Fibrewise Homotopy Theory"
+    authors: ["Michael Crabb", "Ioan James"]
+    type: "book"
+    location: "Springer, 1998; Proposition 5.7"
+    relationship: "background"
+    note: >-
+      For spaces: two sections of a fibration that are homotopic as maps are homotopic as sections. The
+      construction of Pi-types from two exponentials needs this for path categories.
   - title: "On the strength of dependent products in the type theory of Martin-Löf"
     authors: ["Richard Garner"]
     type: "paper"
@@ -97,7 +107,7 @@ related_formalizations:
   - id: "https://github.com/Arthur742Ramos/ComputationalPathsLean"
     relationship: "builds-on"
     note: >-
-      The library files are copied from there (pull requests 315, 317, 319, 322, 323 and 324),
+      The library files, except OrdinarySections.lean, are copied from there (pull requests 315, 317, 319, 322, 323 and 324),
       under its MIT licence. That repository has its own list of authors.
       This repository adds the statements for arbitrary pullbacks and path objects, the proof that they
       agree with the forms used in the proofs, and the port to Lean's module system.
@@ -107,12 +117,11 @@ related_formalizations:
 
 status:
   scope: >-
-    comparator.json selects the seven theorems of Challenge.lean. All are proved in Solution.lean. The
-    theorems on strong function spaces assume all ordinary homotopy exponentials in all slices, or all
+    comparator.json selects the nine theorems of Challenge.lean. All are proved in Solution.lean. The
+    theorems that function spaces are strong assume all ordinary homotopy exponentials in all slices, or all
     ordinary homotopy Pi-types; nothing is claimed for a path category that has only some of them.
-    Whether the first assumption implies the second is not settled here, nor whether the first one
-    makes a homotopy between functions unique for its values. The two corollaries
-    on exponentials assume all ordinary homotopy Pi-types. The groupoids of maps are not defined as
+    The two assumptions are proved equivalent. The two corollaries on exponentials are stated for the
+    second one. The groupoids of maps are not defined as
     groupoids: the equivalence is stated as essentially surjective, full and faithful, for maps and
     homotopies, without the composition of homotopies.
   sorry_count: 0
@@ -139,6 +148,16 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
+    - declaration: "PathCategories.hasOrdinaryPi_iff_sliceExponentials"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "PathCategories.exists_isOrdinary_of_two_exponentials"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
     - declaration: "PathCategories.isStrongExponential_of_fibration"
       file: "Solution.lean"
       sorry_count: 0
@@ -161,19 +180,29 @@ automation:
       models: ["Claude Opus 5.6"]
       framework: "Claude Code"
       tool_setup: >-
-        Claude wrote the definitions, statements, proofs and documentation in Lean 4 with Mathlib,
-        directed by Arthur Freitas Ramos, who set the goals and decided what to publish.
+        Claude wrote the definitions, statements, proofs and documentation in Lean 4 with Mathlib, except
+        the proof of the equivalence of the two assumptions, directed by Arthur Freitas Ramos, who set
+        the goals and decided what to publish.
       cost:
         wall_time: "about one day, in December 2026"
         spend_usd: "not tracked"
         hardware: "cloud container"
+      prompting_notes: "n/a"
+    - method: "agent"
+      models: ["OpenAI Codex (model version not recorded)"]
+      framework: "ChatGPT"
+      tool_setup: >-
+        The proof of the equivalence of the two assumptions, on paper and in Lean
+        (OrdinarySections.lean), was developed with OpenAI's Codex, used through ChatGPT, on 26 December
+        2026. Claude adapted the file to this repository.
       prompting_notes: "n/a"
   spend_usd: "not tracked"
   notes: >-
     The proofs were first written on paper, checked by a separate Claude session, and then formalized.
     The theorem on slices was proposed, with a proof on paper, by a separate Claude session that
     reviewed the other results.
-    Challenge.lean has seven deliberate holes, one for each theorem.
+    A separate Claude session checked the written proof of the equivalence of the two assumptions.
+    Challenge.lean has nine deliberate holes, one for each theorem.
 
 fidelity:
   divergences: >-
@@ -196,7 +225,8 @@ review:
     followed the proofs by hand. The restatement for arbitrary pullbacks and path objects in this
     repository is checked by Lean against those files (PiCandidates.lean). It has had no separate
     review, nor have SmallGroupoids.lean, MissingPi.lean, StrongChoices.lean and the Lean proofs of the
-    theorem on slices and of the two corollaries on exponentials. No independent human expert has reviewed the mathematics.
+    theorem on slices, of the equivalence of the two assumptions, and of the two corollaries on
+    exponentials. No independent human expert has reviewed the mathematics.
 
 alignment:
   namespace: "PathCategories"
@@ -221,6 +251,16 @@ alignment:
       module: "Challenge.lean"
       status: "proved"
       note: "If all ordinary homotopy Pi-types exist, they are all strong."
+    - source: "Definitions 4.4 and 4.5 of den Besten"
+      lean: "PathCategories.hasOrdinaryPi_iff_sliceExponentials"
+      module: "Challenge.lean"
+      status: "proved"
+      note: "All ordinary homotopy exponentials exist in the slices exactly if all ordinary homotopy Pi-types exist."
+    - source: "Definitions 4.4 and 4.5 of den Besten"
+      lean: "PathCategories.exists_isOrdinary_of_two_exponentials"
+      module: "Challenge.lean"
+      status: "proved"
+      note: "For fibrations B to A to J, the ordinary homotopy exponentials of A and B, and of A and A, over J give an ordinary homotopy Pi-type."
     - source: "Van den Berg and Moerdijk, Proposition 5.5, for ordinary homotopy exponentials; den Besten, Proposition 5.1"
       lean: "PathCategories.isStrongExponential_of_fibration"
       module: "Challenge.lean"

@@ -8,6 +8,7 @@ module
 public import PathCategoryExtensionality.AllExponentials
 public import PathCategoryExtensionality.ExponentialCorollaries
 public import PathCategoryExtensionality.MissingPi
+public import PathCategoryExtensionality.OrdinarySections
 public import PathCategoryExtensionality.PiCandidates
 public import PathCategoryExtensionality.SmallGroupoids
 public import PathCategoryExtensionality.SliceExponentialsStrong

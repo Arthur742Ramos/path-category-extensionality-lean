@@ -38,6 +38,9 @@ enough, and the function spaces of all slices of `C` are.
   compute strictly this is a theorem of Voevodsky in type theory, written up by Lumsdaine in 2011.
 * `isStrong_of_hasOrdinaryPi` (Theorem B, part 2): the same for dependent function spaces, if all
   ordinary homotopy Pi-types exist.
+* `hasOrdinaryPi_iff_sliceExponentials` and `exists_isOrdinary_of_two_exponentials` (Theorem B, part
+  3): the two assumptions are equivalent.  For fibrations `B ⟶ A ⟶ J`, the exponentials `B^A` and
+  `A^A` over `J` are enough for a homotopy Pi-type of `B` along `A ⟶ J`.
 * `isStrongExponential_of_fibration` (Corollary D): if all ordinary homotopy Pi-types exist, van den
   Berg and Moerdijk's construction of an exponential from a fibration (Proposition 5.5) works.
 * `evaluation_isEquivalence` (Corollary E): under the same assumption, evaluation is an equivalence
@@ -63,7 +66,7 @@ enough, and the function spaces of all slices of `C` are.
   test an exponential there.  Here all maps into `I` do.  This makes no difference (van den Berg and
   Moerdijk, Remark 5.3; `isPi_of_fibrations` in the library).
 
-The seven theorem bodies marked `sorry` are the only omissions; `Solution.lean` proves them.
+The nine theorem bodies marked `sorry` are the only omissions; `Solution.lean` proves them.
 -/
 
 @[expose] public section
@@ -386,10 +389,29 @@ theorem isStrong_of_hasOrdinaryPi {C : Type u} [Category.{v} C] [CartesianMonoid
     (hA : A.IsOrdinary) : A.IsStrong := by
   sorry
 
+/-- **Theorem B, part 3.**  A path category has all ordinary homotopy exponentials in its slices
+exactly if it has all ordinary homotopy Pi-types. -/
+theorem hasOrdinaryPi_iff_sliceExponentials {C : Type u} [Category.{v} C]
+    [CartesianMonoidalCategory C] [PathCategory C] :
+    HasOrdinarySliceExponentials C ↔ HasOrdinaryPi C := by
+  sorry
+
+/-- **Theorem B, part 3, for two exponentials.**  Let `p : B ⟶ A` and `g : A ⟶ J` be fibrations, `P`
+a pullback `A ×_J B` and `P'` a pullback `A ×_J A`.  If `B` and `A` have ordinary homotopy
+exponentials `B^A` and `A^A` in the slice over `J`, then `p` has an ordinary homotopy Pi-type
+along `g`. -/
+theorem exists_isOrdinary_of_two_exponentials {C : Type u} [Category.{v} C]
+    [CartesianMonoidalCategory C] [PathCategory C] {A B J P P' : C} {p : B ⟶ A} {g : A ⟶ J}
+    (hp : PathCategory.Fib p) (hg : PathCategory.Fib g) {a : P ⟶ A} {b : P ⟶ B}
+    (sq : IsPullback a b g (p ≫ g)) {a' b' : P' ⟶ A} (sq' : IsPullback a' b' g g)
+    (S : PiCandidate a g) (hS : S.IsOrdinary) (S' : PiCandidate a' g) (hS' : S'.IsOrdinary) :
+    ∃ D : PiCandidate p g, D.IsOrdinary := by
+  sorry
+
 /-- **Corollary D.**  Let `C` be a path category in which every two composable fibrations have an
 ordinary homotopy Pi-type.  Let `ε : E ⊗ X ⟶ Y` be an ordinary homotopy exponential and `p : Z ⟶ Y`
-a fibration.  Pull `p` back along `ε` to `a : P ⟶ E ⊗ X`, and let `A` be an ordinary homotopy Pi-type
-of `a` along the projection `E ⊗ X ⟶ E`.  Then `A.E` is a strong homotopy exponential of `X` and
+a fibration.  Pull `p` back along `ε` to `a : P ⟶ E ⊗ X`, and let `A` be an ordinary homotopy
+Pi-type of `a` along the projection `E ⊗ X ⟶ E`.  Then `A.E` is a strong homotopy exponential of `X` and
 `Z`.  Its evaluation sends `(c, x)` to the second component of the value of `c` at `(A.e c, x)`. -/
 theorem isStrongExponential_of_fibration {C : Type u} [Category.{v} C]
     [CartesianMonoidalCategory C] [PathCategory C] (hC : HasOrdinaryPi C) {E X Y Z P : C}
