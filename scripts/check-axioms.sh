@@ -14,14 +14,13 @@ open Lean in
 run_cmd do
   let env ← getEnv
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
-  let mut count := 0
-  for (name, _) in env.constants.map₁.toList do
-    let some i := env.getModuleIdxFor? name | continue
-    let module := env.header.moduleNames[i.toNat]!
+  let mut count : Nat := 0
+  for module in env.header.moduleNames, data in env.header.moduleData do
     unless module == `Solution || module.getRoot == `PathCategoryExtensionality do continue
-    count := count + 1
-    for a in ← collectAxioms name do
-      unless allowed.contains a do throwError "{name} uses the axiom {a}"
+    for name in data.constNames do
+      count := count + 1
+      for a in ← Elab.Command.liftCoreM (collectAxioms name) do
+        unless allowed.contains a do throwError "{name} uses the axiom {a}"
   logInfo m!"{count} declarations checked"
 LEAN
     for name in $names; do echo "#print axioms $name"; done
