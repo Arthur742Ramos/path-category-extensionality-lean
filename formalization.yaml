@@ -42,9 +42,9 @@ sources:
     note: >-
       The definitions are formalized from this paper. The remark after Example 4.9 says that no example
       of an ordinary homotopy exponential that is not strong was available, and suspects that the two
-      notions are distinct. The example here is of that kind. It is not taken from the paper. A search
-      of the literature found no earlier example, which does not show that there is none. The
-      theorems on strong function spaces are not in the paper either.
+      notions are distinct. The example here is of that kind. It is not taken from the paper. No
+      priority is claimed. Kerodon, Remark 7.7.3.8, notes without an example that an exponential in the
+      homotopy category of an ∞-category need not be one in the ∞-category. The theorems on strong function spaces are not in the paper either.
   - title: "Strong functional extensionality from weak"
     authors: ["Peter LeFanu Lumsdaine"]
     contributors:
@@ -101,8 +101,9 @@ status:
     comparator.json selects the five theorems of Challenge.lean. All are proved in Solution.lean. The
     theorems on strong function spaces assume all ordinary homotopy exponentials in all slices, or all
     ordinary homotopy Pi-types; nothing is claimed for a path category that has only some of them.
-    Whether the first assumption implies the second is not settled here. The consequences of the theorem together with den Besten's
-    Propositions 5.1 and 5.4 and Corollary 5.5 are not formalized.
+    Whether the first assumption implies the second is not settled here, nor whether the first one
+    makes a homotopy between functions unique for its values. The consequences of the theorem together
+    with den Besten's Propositions 5.1 and 5.4 and Corollary 5.5 are not formalized.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]

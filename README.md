@@ -69,12 +69,18 @@ Pi-type for every two composable fibrations.
 * Theorem B assumes *all* function spaces over all objects, or *all* Pi-types. It says nothing about a
   path category that has only some of them. Theorem A shows that the function spaces over the terminal
   object are not enough.
-* Theorem B carries a known theorem of type theory over to a setting where functions compute only up
-  to a homotopy. It fills a gap in known work.
+* Part 1 of Theorem B does not give dependent function types. It says that every homotopy between the
+  values comes from a homotopy between the functions. Whether that homotopy is determined by its
+  values, up to homotopy, is not settled here.
+* Theorem B carries a theorem of Voevodsky about type theory over to path categories, where functions
+  compute only up to a homotopy.
+* Theorem A gives an example of the kind that den Besten was unable to provide. That the two notions
+  can differ is not a claim of this repository: J. Lurie's Kerodon notes, without an example, that an
+  exponential in the homotopy category of an ∞-category need not be one in the ∞-category
+  ([Remark 7.7.3.8](https://kerodon.net/tag/05UN)).
 * The Lean name `TorsionGroupoid` is short for the groupoids of Theorem A. Its definition asks that
   loops have finite order *and* commute.
-* The literature was searched for an earlier example or proof, and none was found. That is all the
-  search shows.
+* A search of the literature for these statements proves nothing about priority, and none is claimed.
 
 ## How the statements match the sources
 
